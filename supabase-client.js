@@ -8,9 +8,16 @@ const enabled = process.env.DB_ENGINE === "supabase" && !!url && !!key;
 
 let supabase = null;
 if (enabled) {
-  supabase = createClient(url, key, {
+  const options = {
     auth: { persistSession: false, autoRefreshToken: false },
-  });
+  };
+  if (typeof globalThis.WebSocket === "undefined") {
+    try {
+      const WS = require("ws");
+      options.realtime = { transport: WS };
+    } catch (_) {}
+  }
+  supabase = createClient(url, key, options);
 }
 
 function isSupabase() {
