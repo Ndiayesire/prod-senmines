@@ -1,0 +1,1233 @@
+﻿
+==== 1 Att.Vrac (sheet6.xml) rules 6 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'J6:J36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+
+==== 1 Horm.Classique (sheet9.xml) rules 10 ====
+{
+  sqref: 'G31:H31',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{ sqref: 'I31', type: 'cellIs', op: 'greaterThan', formula: [ '4' ] }
+{ sqref: 'M31', type: 'cellIs', op: 'greaterThan', formula: [ '16' ] }
+{ sqref: 'N31', type: 'cellIs', op: 'greaterThan', formula: [ '1' ] }
+{
+  sqref: 'O31',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+{
+  sqref: 'G36:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{ sqref: 'I36', type: 'cellIs', op: 'greaterThan', formula: [ '4' ] }
+{ sqref: 'M36', type: 'cellIs', op: 'greaterThan', formula: [ '16' ] }
+{ sqref: 'N36', type: 'cellIs', op: 'greaterThan', formula: [ '1' ] }
+{
+  sqref: 'O36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 1 Horm.BB (sheet10.xml) rules 5 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 2 Att.Vrac (sheet16.xml) rules 8 ====
+{ sqref: 'I13', type: 'cellIs', op: 'greaterThan', formula: [ '650' ] }
+{ sqref: 'J13', type: 'cellIs', op: 'greaterThan', formula: [ '2' ] }
+{
+  sqref: 'G6:G34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'H6:H34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'I6:I34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'J6:J34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'O6:O34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P34',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+
+==== 2 Horm.Classique (sheet19.xml) rules 5 ====
+{
+  sqref: 'I6:I34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'M6:M34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'N6:N34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'O6:O34',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+{
+  sqref: 'G6:H34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+
+==== 2 Horm.BB (sheet20.xml) rules 5 ====
+{
+  sqref: 'G6:G34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M34',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N34',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 3 Att.Vrac (sheet26.xml) rules 6 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'J6:J36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+
+==== 3 Horm.Classique (sheet29.xml) rules 5 ====
+{ sqref: 'F36', type: 'cellIs', op: 'greaterThan', formula: [ '13' ] }
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N22:N23',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 3 Horm.BB (sheet30.xml) rules 5 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 4 Att.Vrac (sheet36.xml) rules 3 ====
+{
+  sqref: 'G6:G35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'O6:O35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+
+==== 4 Horm.Classique (sheet39.xml) rules 5 ====
+{
+  sqref: 'I6:I35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'M6:M35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'N6:N35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'O6:O35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+{
+  sqref: 'G6:H35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+
+==== 4 Horm.BB (sheet40.xml) rules 5 ====
+{
+  sqref: 'G6:G35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 5 Att.Vrac (sheet46.xml) rules 6 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'J6:J36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+
+==== 5 Horm.Classique (sheet49.xml) rules 6 ====
+{ sqref: 'N16', type: 'cellIs', op: 'greaterThan', formula: [ '16' ] }
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'M6:M36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+{
+  sqref: 'G6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+
+==== 5 Horm.BB (sheet50.xml) rules 5 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 6 Att.Vrac (sheet56.xml) rules 6 ====
+{
+  sqref: 'G6:G35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'H6:H35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'I6:I35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'J6:J35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'O6:O35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+
+==== 6 Horm.Classique (sheet59.xml) rules 5 ====
+{
+  sqref: 'I6:I35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'M6:M35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'N6:N35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'O6:O35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+{
+  sqref: 'G6:H35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+
+==== 6 Horm.BB (sheet60.xml) rules 5 ====
+{
+  sqref: 'G6:G35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 7 Att.Vrac (sheet66.xml) rules 6 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'J6:J36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+
+==== 7 Horm.Classique (sheet69.xml) rules 5 ====
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'M6:M36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+{
+  sqref: 'G6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+
+==== 7 Horm.BB (sheet70.xml) rules 5 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 8 Att.Vrac (sheet76.xml) rules 10 ====
+{ sqref: 'I16', type: 'cellIs', op: 'greaterThan', formula: [ '650' ] }
+{ sqref: 'J16', type: 'cellIs', op: 'greaterThan', formula: [ '2' ] }
+{ sqref: 'K16', type: 'cellIs', op: 'greaterThan', formula: [ '2' ] }
+{ sqref: 'L16', type: 'cellIs', op: 'greaterThan', formula: [ '2' ] }
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'J6:J36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+
+==== 8 Horm.Classique (sheet79.xml) rules 5 ====
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'M6:M36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+{
+  sqref: 'G6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+
+==== 8 Horm.BB (sheet80.xml) rules 5 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 9 Att.Vrac (sheet86.xml) rules 4 ====
+{
+  sqref: 'G6:G35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'O6:O35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+{
+  sqref: 'H6:J35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+
+==== 9 Horm.Classique (sheet89.xml) rules 10 ====
+{
+  sqref: 'I6:I14',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'I15:I35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'M6:M14',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M15:M35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'N6:N14',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N15:N35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'O6:O14',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+{
+  sqref: 'O15:O35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+{
+  sqref: 'G6:H14',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'G15:H35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+
+==== 9 Horm.BB (sheet90.xml) rules 5 ====
+{
+  sqref: 'G6:G35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 10 Att.Vrac (sheet96.xml) rules 6 ====
+{ sqref: 'J11', type: 'cellIs', op: 'greaterThan', formula: [ '2' ] }
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+
+==== 10 Horm.Classique (sheet99.xml) rules 6 ====
+{
+  sqref: 'G29:G31',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H29:H31',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'I29:I31',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'M29:M31',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'N29:N31',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'O29:O31',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 10 Horm.BB (sheet100.xml) rules 5 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 11 Att.Vrac (sheet106.xml) rules 6 ====
+{
+  sqref: 'G6:G35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'H6:H35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'I6:I35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'J6:J35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'O6:O35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+
+==== 11 Horm.Classique (sheet109.xml) rules 6 ====
+{
+  sqref: 'G6:G35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'I6:I35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'M6:M35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'N6:N35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'O6:O35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 11 Horm.BB (sheet110.xml) rules 5 ====
+{
+  sqref: 'G6:G35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M35',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N35',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+
+==== 12 Att.Vrac (sheet116.xml) rules 6 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '650' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'J6:J36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '2' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '3' ]
+}
+{
+  sqref: 'P6:P36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '89.999999999999' ]
+}
+
+==== 12 Horm.Classique (sheet119.xml) rules 5 ====
+{
+  sqref: 'I6:I36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'M6:M36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'O6:O36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}
+{
+  sqref: 'G6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+
+==== 12 Horm.BB (sheet120.xml) rules 5 ====
+{
+  sqref: 'G6:G36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '615' ]
+}
+{
+  sqref: 'H6:H36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '4' ]
+}
+{
+  sqref: 'L6:L36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '16' ]
+}
+{
+  sqref: 'M6:M36',
+  type: 'cellIs',
+  op: 'greaterThan',
+  formula: [ '1' ]
+}
+{
+  sqref: 'N6:N36',
+  type: 'cellIs',
+  op: 'between',
+  formula: [ '1E-50', '309.999999999999' ]
+}

@@ -1,0 +1,96 @@
+﻿
+==== SOMMAIRE (sheet1) ====
+R2 B:PRODUCTIONS ** SÉNÉGAL MINES **
+R5 B:Veuillez s'il vous plaît choisir le mois à afficher/éditer : | P:11
+R6 P:1 | Q:JANVIER
+R7 P:2 | Q:FÉVRIER
+R8 P:3 | Q:MARS
+R9 P:4 | Q:AVRIL
+R10 P:5 | Q:MAI
+R11 P:6 | Q:JUIN
+R12 P:7 | Q:JUILLET
+R13 P:8 | Q:AOÛT
+R14 P:9 | Q:SEPTEMBRE
+R15 P:10 | Q:OCTOBRE
+R16 P:11 | Q:NOVEMBRE
+R17 P:12 | Q:DÉCEMBRE
+
+==== 11 STOCK (sheet102) ====
+R2 B:INVENTAIRE | H:PRÉPARATION BATEAU
+R5 B:(exprimé en tonnes) | C:Usine | D:Port | H:(exprimé en tonnes) | I:DAKAR
+R6 D:Dakar | E:Kaolack | I:BATEAU | J:RESTE À FABRIQUER | K:RESTE À TRANSPORTER
+R7 B:Attap. Basse Carbonat | C:24928.959999999999 | D:5.9999999998581188E-3 | E:0 | H:Attap. Basse Carbonat | J:0 | K:0
+R8 B:Attapulgite Vrac | C:2136.6699999999992 | D:2559.6720000000014 | E:0 | H:Attapulgite Vrac | J:0 | K:0
+R9 B:Hormite Classique | C:1757.3881999999976 | D:3908.3868000000011 | E:134.38 | H:Hormite Classique | J:0 | K:0
+R10 B:Hormite Big Bag | C:0 | D:0 | E:0 | H:Hormite Big Bag | J:0 | K:0
+R12 B:Totaux Vrac | C:28823.018199999995 | D:6468.0648000000019 | E:134.38 | H:Nb. Voyages Vrac | I:0
+R13 B:Totaux Big Bag | C:0 | D:0 | E:0
+R14 B:TOTAUX | C:28823.018199999995 | D:6468.0648000000019 | E:134.38
+R15 H:(exprimé en tonnes) | I:KAOLACK
+R16 I:BATEAU | J:RESTE À FABRIQUER | K:RESTE À TRANSPORTER
+R17 H:Attap. Basse Carbonat | J:0 | K:0
+R18 H:Attapulgite Vrac | J:0 | K:0
+R19 H:Hormite Classique | J:0 | K:0
+R20 H:Hormite Big Bag | J:0 | K:0
+R22 H:Nb. Voyages Vrac | I:0
+
+==== 11 Att.BC (sheet103) ====
+R2 B:ATTAPULGITE BASSE CARBONAT | F:Sorties (T) | M:Régularisation (T) | N:Stock Cumulé (T)
+R3 F:Port Dakar | I:Port Kaolack | L:Autres Clients
+R4 B:Jour | C:Extraction (T) | D:Observations | F:Senmines | G:Prestataires | H:TOTAL | I:Senmines | J:Prestataires | K:TOTAL
+R5 B:Report N-1 | C:23178 | F:0 | G:3478.46 | H:3478.46 | I:0 | J:0 | K:0 | L:0 | M:0 | N:24928.959999999999
+
+==== 11 Att.BCPort (sheet104) ====
+R2 B:ATTAPULGITE BASSE CARBONAT PORT DAKAR | I:ATTAPULGITE BASSE CARBONAT PORT KAOLACK
+R4 B:Jour | C:Entrées (T) | D:Sorties (T) | E:Régularisation (T) | F:Stock Cumulé (T) | G:Observations | I:Jour | J:Entrées (T) | K:Sorties (T) | L:Régularisation (T) | M:Stock Cumulé (T) | N:Observations
+R5 B:Report N-1 | C:3478.46 | D:3322.424 | E:-156.03 | F:5.9999999998581188E-3 | I:Report N-1 | J:0 | K:0 | L:0 | M:0
+
+==== 11 Att.Mine (sheet105) ====
+R2 B:ATTAPULGITE MINERAI BRUT
+R4 B:Jour | C:Extraction (T) | D:Sorties (T) | E:Régularisation (T) | F:Stock Cumulé (T) | G:Observations | I:Ratio Mois: | J:2.41
+R5 B:Report N-1 | C:56964 | D:65788.613799999992 | E:10000 | F:5724.3661999999922
+
+==== 11 Att.Vrac (sheet106) ====
+R2 B:ATTAPULGITE VRAC | T:Sorties (T) | AA:Régularisation (T) | AB:Stock Cumulé (T)
+R3 T:Port Dakar | W:Port Kaolack | Z:Autres Clients
+R4 B:Jour | C:Heures | D:Production (T) | E:Prod/Heure | F:% H2O | G:Densité | H:G<0,5 | I:0,5<G<0,85 | J:0,85<G<1 | K:1<G<1,7 | L:1,7<G<3,35 | M:3,35<G<5 | N:5<G<6,3 | O:G>6,3 | P:ABS | Q:CaCO3 | R:PH | T:Senmines | U:Prestataires | V:TOTAL | W:Senmines | X:Prestataires | Y:TOTAL
+R5 B:Report N-1 | C:2613.8900000000003 | D:27298.18 | E:10.443507569178504 | F:14.082764625700328 | G:641.30873743231291 | H:0.12444534763856066 | I:0.11755455968126818 | J:0.12531783071252378 | K:4.8112184035712318 | L:67.70918981411954 | M:34.682439146126256 | N:12.904987083387978 | O:0.62904671483593499 | P:92.730821010778058 | Q:14.317693479931634 | R:0 | T:13171.210000000001 | U:16927.98 | V:30099.190000000002 | W:0 | X:0 | Y:0 | Z:0 | AA:-765 | AB:887.80999999999926
+
+==== 11 Att.Port (sheet107) ====
+R2 B:ATTAPULGITE PORT DAKAR | I:ATTAPULGITE PORT KAOLACK
+R4 B:Jour | C:Entrées (T) | D:Sorties (T) | E:Régularisation (T) | F:Stock Cumulé (T) | G:Observations | I:Jour | J:Entrées (T) | K:Sorties (T) | L:Régularisation (T) | M:Stock Cumulé (T) | N:Observations
+R5 B:Report N-1 | C:30099.190000000002 | D:32280.328000000001 | E:-111.01000000000002 | F:983.37200000000144 | I:Report N-1 | J:0 | K:0 | L:0 | M:0
+
+==== 11 Horm.Malaxage (sheet108) ====
+R2 B:HORMITE MALAXAGE
+R4 B:Jour | C:Heures | D:Production (T) | E:Prod/Heure | F:% Vide | G:Plast | I:Sorties (T) | J:Régularisation (T) | K:Stock Cumulé (T) | M:Ratio Mois: | N:3.2
+R5 B:Report N-1 | C:2456.9 | D:53776.7 | E:21.888029630835604 | F:0 | G:9.587739671642181 | I:49438.367999999995 | J:460 | K:7877.4019999999991
+
+==== 11 Horm.Classique (sheet109) ====
+R2 B:HORMITE CLASSIQUE | R:Sorties (T) | Z:Régularisation (T) | AA:Stock Cumulé (T)
+R3 R:Port Dakar | U:Port Kaolack | X:Autres Clients | Y:Vers Big Bags
+R4 B:Jour | C:Heures | D:Production (T) | E:Prod/Heure | F:% H2O | G:Densité | H:G>4 | I:4G<3,55 | J:3,55<G<2,36 | K:2,36<G<1,7 | L:1,7<G<1 | M:1<G<0,5 | N:G>0,5 | O:ABS | P:PH | R:Senmines | S:Prestataires | T:TOTAL | U:Senmines | V:Prestataires | W:TOTAL
+R5 B:Report N-1 | C:2614.0300000000002 | D:15449.490000000002 | E:5.9102190870035924 | F:11.706271909299275 | G:566.09531673861113 | I:14.37353843071843 | J:29.421534079765742 | K:19.546777029533022 | L:19.623917187557637 | M:8.5850603385613375 | N:0.58404841195405188 | O:285.37388092422475 | P:7.1204466975932519 | R:7732.1018000000004 | S:7536.33 | T:15268.4318 | U:0 | V:0 | W:0 | X:0 | Y:0 | Z:-20 | AA:182.50819999999771
+
+==== 11 Horm.BB (sheet110) ====
+R2 B:HORMITE BIG BAG | Q:Sorties (T) | X:Régularisation (T) | Y:Stock Cumulé (T)
+R3 Q:Port Dakar | T:Port Kaolack | W:Autres Clients
+R4 B:Jour | C:Heures | D:Ensachage (T) | E:Prod/Heure | F:% H2O | G:Densité | H:G<3,55 | I:3,55<G<2,36 | J:2,36<G<1,7 | K:1,7<G<1 | L:1<G<0,5 | M:G>0,5 | N:ABS | O:PH | Q:Senmines | R:Prestataires | S:TOTAL | T:Senmines | U:Prestataires | V:TOTAL
+R5 B:Report N-1 | C:0 | D:0 | E:0 | F:0 | G:0 | H:0 | I:0 | J:0 | K:0 | L:0 | M:0 | N:0 | O:0 | Q:0 | R:0 | S:0 | T:0 | U:0 | V:0 | W:0 | X:0 | Y:0
+
+==== 11 Horm.Port (sheet111) ====
+R2 B:HORMITE CLASSIQUE PORT DAKAR | I:HORMITE CLASSIQUE PORT KAOLACK
+R4 B:Jour | C:Entrées (T) | D:Sorties (T) | E:Régularisation (T) | F:Stock Cumulé (T) | G:Observations | I:Jour | J:Entrées (T) | K:Sorties (T) | L:Régularisation (T) | M:Stock Cumulé (T) | N:Observations
+R5 B:Report N-1 | C:15268.431799999998 | D:14040.254999999999 | E:-152.76 | F:3908.3868000000011 | I:Report N-1 | J:0 | K:0 | L:0 | M:134.38
+R40 B:Moyenne | C:0 | D:0 | E:0 | I:Moyenne | J:0 | K:0 | L:0
+R43 B:HORMITE BIG BAG PORT DAKAR | I:HORMITE BIG BAG PORT KAOLACK
+R45 B:Jour | C:Entrées (T) | D:Sorties (T) | E:Régularisation (T) | F:Stock Cumulé (T) | G:Observations | I:Jour | J:Entrées (T) | K:Sorties (T) | L:Régularisation (T) | M:Stock Cumulé (T) | N:Observations
+R46 B:Report N-1 | C:0 | D:0 | E:0 | F:0 | I:Report N-1 | J:0 | K:0 | L:0 | M:0
+
+==== VERIFY STOCKS vs Excel checks.json ====
+ALL CHECKS OK (12 months)
+
+==== COVERAGE ====
+Excel sheets/month: STOCK, Att.BC, Att.BCPort, Att.Mine, Att.Vrac, Att.Port, Horm.Malaxage, Horm.Classique, Horm.BB, Horm.Port (+ BB block)
+Excel global: SOMMAIRE
+App pages: board, stock, bc, vrac, mine, mal, cla, bb, ports, bateau, audit, users, profile

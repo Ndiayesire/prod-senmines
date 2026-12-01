@@ -1,0 +1,18 @@
+{
+  "name": "production-senegal-mines",
+  "private": true,
+  "description": "Suivi de production Sénégal Mines, repris du classeur Production 2026.",
+  "scripts": {
+    "start": "node server.js",
+    "import": "node scripts/import-excel.js",
+    "migrate": "node scripts/migrate-years.js",
+    "verify": "node scripts/verify.js",
+    "supabase:bootstrap": "node scripts/supabase-bootstrap.js",
+    "supabase:smoke": "node scripts/supabase-smoke.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10"
+  }
+}

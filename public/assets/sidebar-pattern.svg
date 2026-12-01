@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <g stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.7" stroke-linecap="round">
+    <path d="M0 40h6M154 40h6M0 80h6M154 80h6M0 120h6M154 120h6"/>
+    <path d="M40 0v6M40 154v6M80 0v6M80 154v6M120 0v6M120 154v6"/>
+  </g>
+  <g stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.7" stroke-linecap="round">
+    <path d="M12 48h48l12 12h40"/>
+    <path d="M20 108h36l16-16h48" stroke-dasharray="3 4"/>
+    <path d="M28 28c18 0 18 28 36 28s18-24 36-24"/>
+    <path d="M18 132h52l10-10h42" stroke-dasharray="2 5"/>
+    <path d="M96 20v36"/>
+    <path d="M132 64v40"/>
+    <path d="M110 110c14 0 22 10 22 22"/>
+    <path d="M24 72c10-12 22-12 32 0"/>
+  </g>
+  <g stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.7">
+    <circle cx="60" cy="48" r="2.2"/>
+    <circle cx="72" cy="60" r="2.2"/>
+    <circle cx="56" cy="108" r="2.2"/>
+    <circle cx="72" cy="92" r="2.2"/>
+    <rect x="124" y="84" width="6" height="6" rx="1"/>
+    <rect x="90" y="52" width="6" height="6" rx="1"/>
+  </g>
+</svg>

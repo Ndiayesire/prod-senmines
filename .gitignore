@@ -1,0 +1,22 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.netlify/
+
+# Local DB / dumps
+data/*.sqlite
+data/*.sqlite-*
+data/production.json
+data/production.*.json
+data/production.bak.json
+data/excel-baseline.json
+data/compare-report.json
+data/rounding-report.json
+data/netlify-*.json
+
+# Excel extract (large)
+_xlsm_extract/
+
+*.log
+.DS_Store

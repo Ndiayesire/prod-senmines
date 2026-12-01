@@ -1,0 +1,73 @@
+﻿B2=PRODUCTIONS ** SÉNÉGAL MINES **
+B5=Veuillez s'il vous plaît choisir le mois à afficher/éditer :
+Q6=JANVIER
+Q7=FÉVRIER
+Q8=MARS
+Q9=AVRIL
+Q10=MAI
+Q11=JUIN
+Q12=JUILLET
+Q13=AOÛT
+Q14=SEPTEMBRE
+Q15=OCTOBRE
+Q16=NOVEMBRE
+Q17=DÉCEMBRE
+
+charts/drawings in sommaire? true
+hyperlinks? false
+data validations? false
+comments1: 1
+comments2: 1
+comments3: 1
+comments4: 1
+comments5: 2
+comments6: 2
+comments7: 1
+comments8: 1
+comments9: 2
+comments10: 1
+comments11: 1
+comments12: 1
+comments13: 2
+vbaProject exists: true
+
+11 STOCK formulas sample:
+C7=+'11 Att.BC'!N38
+D7=+'11 Att.BCPort'!F38
+E7=+'11 Att.BCPort'!M38
+I7=+IF(I7-C7-D7&lt;0,0,I7-C7-D7)
+K7=+IF(I7-D7&lt;0,0,I7-D7)
+C8=+'11 Att.Vrac'!AB38
+D8=+'11 Att.Port'!F38
+E8=+'11 Att.Port'!M38
+I8=+IF(I8-C8-D8&lt;0,0,I8-C8-D8)
+K8=+IF(I8-D8&lt;0,0,I8-D8)
+C9=+'11 Horm.Classique'!AA38
+D9=+'11 Horm.Port'!F38
+E9=+'11 Horm.Port'!M38
+I9=+IF(I9-C9-D9&lt;0,0,I9-C9-D9)
+K9=+IF(I9-D9&lt;0,0,I9-D9)
+C10=+'11 Horm.BB'!Y38
+D10=+'11 Horm.Port'!F79
+E10=+'11 Horm.Port'!M79
+I10=+IF(I10-C10-D10&lt;0,0,I10-C10-D10)
+K10=+IF(I10-D10&lt;0,0,I10-D10)
+C12=+SUM(C7:C9)
+D12=+SUM(D7:D9)
+E12=+SUM(E7:E9)
+I12=+SUM(K7:K9)/29
+C13=+C10
+D13=+D10
+E13=+E10
+C14=+SUM(C12:C13)
+D14=+SUM(D12:D13)
+E14=+SUM(E12:E13)
+I17=+IF(I17-C7-E7&lt;0,0,I17-C7-E7)
+K17=+IF(I17-E7&lt;0,0,I17-E7)
+I18=+IF(I18-C8-E8&lt;0,0,I18-C8-E8)
+K18=+IF(I18-E8&lt;0,0,I18-E8)
+I19=+IF(I19-C9-E9&lt;0,0,I19-C9-E9)
+K19=+IF(I19-E9&lt;0,0,I19-E9)
+I20=+IF(I20-C10-E10&lt;0,0,I20-C10-E10)
+K20=+IF(I20-E10&lt;0,0,I20-E10)
+I22=+SUM(K17:K19)/29
