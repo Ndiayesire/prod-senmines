@@ -970,7 +970,6 @@ html.theme-dark .rh-empty strong { color: var(--ink); }
   display: none;
 }
 .sidebar.is-collapsed .brand-text,
-.sidebar.is-collapsed .sidebar-toggle,
 .sidebar.is-collapsed .nav-label,
 .sidebar.is-collapsed .nav-item .label,
 .sidebar.is-collapsed .nav-item .badge,
@@ -980,18 +979,22 @@ html.theme-dark .rh-empty strong { color: var(--ink); }
 }
 .sidebar.is-collapsed .brand {
   margin: 0 -6px;
-  padding: 0 6px;
+  padding: 10px 6px 8px;
   justify-content: center;
+  align-items: center;
+  flex-direction: column;
   flex-wrap: nowrap;
-  height: var(--topbar-h);
+  height: auto;
   min-height: var(--topbar-h);
-  max-height: var(--topbar-h);
-  gap: 0;
+  max-height: none;
+  gap: 8px;
 }
 .sidebar.is-collapsed .sidebar-toggle {
-  width: 40px;
-  height: 40px;
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
   margin: 0;
+  flex: 0 0 auto;
 }
 .sidebar.is-collapsed .nav-section {
   padding-left: 0;
