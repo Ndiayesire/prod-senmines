@@ -2856,23 +2856,54 @@ input.cell.text { width: 150px; text-align: center; }
 }
 
 /* —— Module RH (aligned with Production) —— */
+.panel-head .rh-panel-tools {
+  align-self: center;
+}
 .rh-panel-tools {
+  --hdr-h: 32px;
+  --hdr-r: 9px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 .rh-panel-tools .rh-table-search {
+  width: 220px;
   min-width: 180px;
-  max-width: 260px;
-  flex: 1 1 180px;
+  max-width: 100%;
+  flex: 0 1 220px;
+  height: var(--hdr-h);
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--hdr-r);
+  box-shadow: none;
+}
+.rh-panel-tools .rh-table-search:hover {
+  border-color: color-mix(in srgb, var(--teal) 35%, var(--line));
+}
+.rh-panel-tools .rh-table-search:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(22, 143, 125, 0.12);
+}
+.rh-panel-tools .rh-table-search svg {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+.rh-panel-tools .rh-table-search input {
+  font-size: 12.5px;
+  min-width: 0;
 }
 .panel-head .rh-filter-months {
   margin: 0;
   flex: 0 1 auto;
   max-width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 3px;
 }
 .rh-table {
   width: 100%;
