@@ -289,7 +289,7 @@ async function start() {
   await auth.ready();
   server.listen(port, "0.0.0.0", () => {
     const info = dbInfo();
-    console.log("Sen Mines Production sur http://0.0.0.0:" + port);
+    console.log("Senegal Mines Production sur http://0.0.0.0:" + port);
     if (info.engine === "supabase") console.log("Base: Supabase", info.url);
     else console.log("SQLite:", dbPath);
     console.log("Login défaut: admin / senmines");

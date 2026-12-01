@@ -213,23 +213,23 @@ function syncRouteToUrl() {
 
 function syncDocumentTitle() {
   if (!state.user) {
-    document.title = "Connexion — Sen Mines";
+    document.title = "Connexion — Senegal Mines";
     return;
   }
   if (state.module === "hub" || !state.module) {
-    document.title = "Modules — Sen Mines";
+    document.title = "Modules — Senegal Mines";
     return;
   }
   if (state.module === "rh") {
-    document.title = (RH_PAGE_TITLES[state.rhPage] || "RH") + " — Sen Mines";
+    document.title = (RH_PAGE_TITLES[state.rhPage] || "RH") + " — Senegal Mines";
     return;
   }
   if (!state.data) {
-    document.title = "Chargement — Sen Mines";
+    document.title = "Chargement — Senegal Mines";
     return;
   }
   const name = PAGE_TITLES[state.page] || "Production";
-  document.title = name + " — Sen Mines";
+  document.title = name + " — Senegal Mines";
 }
 
 function enterModule(moduleId) {
@@ -829,7 +829,7 @@ function render(opts = {}) {
   }
   if (!state.data) {
     syncDocumentTitle();
-    app.innerHTML = `<div class="boot-screen" role="status"><div class="boot-spinner" aria-hidden="true"><span class="ring"></span><span class="ring"></span><span class="dot"></span></div><strong>Sen Mines</strong><span>Chargement…</span></div>`;
+    app.innerHTML = `<div class="boot-screen" role="status"><div class="boot-spinner" aria-hidden="true"><span class="ring"></span><span class="ring"></span><span class="dot"></span></div><strong>Senegal Mines</strong><span>Chargement…</span></div>`;
     return;
   }
   if (!state.data.years[String(state.year)]) state.year = yearList().at(-1);
@@ -879,9 +879,9 @@ function loginPage() {
         ${ICONS.moon}
       </button>
       <form class="login-card" data-act-login>
-        <img class="login-mark" src="/assets/sen-mines-logo-mark.svg" width="56" height="56" alt="Sen Mines">
-        <h1>Sen Mines</h1>
-        <p class="login-lede">Connexion à la plateforme Sen Mines</p>
+        <img class="login-mark" src="/assets/sen-mines-logo-mark.svg" width="56" height="56" alt="Senegal Mines">
+        <h1>Senegal Mines</h1>
+        <p class="login-lede">Connexion à la plateforme Senegal Mines</p>
         ${state.loginError ? `<p class="login-error">${esc(state.loginError)}</p>` : ""}
         <label>Identifiant
           <input name="username" autocomplete="username" required value="${esc(userValue)}">
@@ -906,7 +906,7 @@ function hubPage() {
         <div class="hub-brand">
           <img src="/assets/sen-mines-logo-mark.svg" width="48" height="48" alt="">
           <div>
-            <strong>Sen Mines</strong>
+            <strong>Senegal Mines</strong>
             <span>Plateforme métier</span>
           </div>
         </div>
@@ -953,10 +953,10 @@ function rhShell() {
       <aside class="sidebar ${collapsed}" aria-label="Navigation RH">
         <div class="brand">
           <button class="brand-mark-btn" type="button" data-act="go-hub" title="Retour aux modules" aria-label="Retour aux modules">
-            <img class="brand-mark" src="/assets/sen-mines-logo-mark.svg" width="40" height="40" alt="Sen Mines">
+            <img class="brand-mark" src="/assets/sen-mines-logo-mark.svg" width="40" height="40" alt="Senegal Mines">
           </button>
           <div class="brand-text">
-            <strong>Sen Mines</strong>
+            <strong>Senegal Mines</strong>
             <span>Gestion des employés</span>
           </div>
           <button class="sidebar-toggle" type="button" data-act="toggle-sidebar" title="${state.sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}" aria-label="${state.sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}" aria-expanded="${state.sidebarCollapsed ? "false" : "true"}">
@@ -1131,13 +1131,13 @@ function shell() {
   const collapsed = state.sidebarCollapsed ? "is-collapsed" : "";
   return `
     <div class="app-shell ${theme} ${collapsed}">
-      <aside class="sidebar ${collapsed}" aria-label="Navigation Sen Mines">
+      <aside class="sidebar ${collapsed}" aria-label="Navigation Senegal Mines">
         <div class="brand">
           <button class="brand-mark-btn" type="button" data-act="go-hub" title="Retour aux modules" aria-label="Retour aux modules">
-            <img class="brand-mark" src="/assets/sen-mines-logo-mark.svg" width="40" height="40" alt="Sen Mines">
+            <img class="brand-mark" src="/assets/sen-mines-logo-mark.svg" width="40" height="40" alt="Senegal Mines">
           </button>
           <div class="brand-text">
-            <strong>Sen Mines</strong>
+            <strong>Senegal Mines</strong>
             <span>Production ${esc(state.year)}</span>
           </div>
           <button class="sidebar-toggle" type="button" data-act="toggle-sidebar" title="${state.sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}" aria-label="${state.sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}" aria-expanded="${state.sidebarCollapsed ? "false" : "true"}">
