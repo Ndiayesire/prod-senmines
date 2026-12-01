@@ -833,6 +833,19 @@ function render(opts = {}) {
     syncRouteToUrl();
     syncDocumentTitle();
     app.innerHTML = rhShell();
+    if (opts.focusRhSearch) {
+      const scope = opts.rhSearchScope || "top";
+      const input =
+        app.querySelector(`[data-rh-search][data-rh-scope="${scope}"]`) ||
+        app.querySelector("[data-rh-search]");
+      if (input) {
+        input.focus();
+        const pos = opts.caret == null ? input.value.length : opts.caret;
+        try {
+          input.setSelectionRange(pos, pos);
+        } catch (_) {}
+      }
+    }
     return;
   }
   if (!state.data) {
@@ -1075,6 +1088,14 @@ function rhStatusFilterBar() {
     </div>`;
 }
 
+function rhTableSearch(placeholder = "Rechercher…") {
+  return `<label class="search rh-table-search">${ICONS.search}<input data-rh-search data-rh-scope="table" placeholder="${esc(placeholder)}" value="${esc(state.rhSearch || "")}" aria-label="${esc(placeholder)}"></label>`;
+}
+
+function rhPanelTools(placeholder = "Rechercher…") {
+  return `<div class="rh-panel-tools">${rhTableSearch(placeholder)}${rhStatusFilterBar()}</div>`;
+}
+
 function rhShell() {
   const theme = state.darkMode ? "theme-dark" : "";
   const collapsed = state.sidebarCollapsed ? "is-collapsed" : "";
@@ -1096,7 +1117,7 @@ function rhShell() {
             <img class="brand-mark" src="/assets/sen-mines-logo-mark.svg" width="40" height="40" alt="Senegal Mines">
           </button>
           <div class="brand-text">
-            <strong>Senegal Mines</strong>
+            <strong>Senegal <em>Mines</em></strong>
             <span>Gestion des employés</span>
           </div>
           <button class="sidebar-toggle" type="button" data-act="toggle-sidebar" title="${state.sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}" aria-label="${state.sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}" aria-expanded="${state.sidebarCollapsed ? "false" : "true"}">
@@ -1154,7 +1175,7 @@ function rhShell() {
                     ${filters.map((f) => `<option value="${esc(f.id)}" ${state.rhFilter === f.id ? "selected" : ""}>${esc(f.label)}</option>`).join("")}
                   </select>
                 </label>
-                <label class="search">${ICONS.search}<input data-rh-search placeholder="Rechercher…" value="${esc(state.rhSearch || "")}"></label>
+                <label class="search">${ICONS.search}<input data-rh-search data-rh-scope="top" placeholder="Rechercher…" value="${esc(state.rhSearch || "")}"></label>
               </div>
               <div class="topbar-cluster topbar-icons">
                 <button class="icon-btn" type="button" data-act="go-hub" title="Modules">${ICONS.home}</button>
@@ -1191,7 +1212,27 @@ function rhShell() {
 
 function rhMatchQuery(row, q) {
   if (!q) return true;
-  const hay = [row.matricule, row.lastName, row.firstName, row.fullName, row.name, row.category, row.contract]
+  const hay = [
+    row.matricule,
+    row.number,
+    row.lastName,
+    row.firstName,
+    row.fullName,
+    row.name,
+    row.category,
+    row.contract,
+    row.alertLabel,
+    row.age,
+    row.daysLeft,
+    row.seniority && row.seniority.label,
+    row.birthDate && window.SenRh.formatFrDate(row.birthDate),
+    row.hireDate && window.SenRh.formatFrDate(row.hireDate),
+    row.exitDate && window.SenRh.formatFrDate(row.exitDate),
+    row.retirementDate && window.SenRh.formatFrDate(row.retirementDate),
+    row.alertDate && window.SenRh.formatFrDate(row.alertDate),
+    row.startDateFr,
+    row.endDateFr,
+  ]
     .filter(Boolean)
     .join(" ");
   return textMatch(hay, q);
@@ -1268,7 +1309,10 @@ function rhBoardPage() {
         <div>
           <h2>Retraite à surveiller</h2>
         </div>
-        <button class="btn" type="button" data-act="rh-page" data-page="retirement">Voir la feuille</button>
+        <div class="rh-panel-tools">
+          ${rhTableSearch("Rechercher…")}
+          <button class="btn" type="button" data-act="rh-page" data-page="retirement">Voir la feuille</button>
+        </div>
       </div>
       ${retirementRows.length ? `
         <div class="table-wrap">
@@ -1292,7 +1336,10 @@ function rhBoardPage() {
         <div>
           <h2>Échéances CDD</h2>
         </div>
-        <button class="btn" type="button" data-act="rh-page" data-page="cdd">Voir la feuille</button>
+        <div class="rh-panel-tools">
+          ${rhTableSearch("Rechercher…")}
+          <button class="btn" type="button" data-act="rh-page" data-page="cdd">Voir la feuille</button>
+        </div>
       </div>
       ${cddRows.length ? `
         <div class="table-wrap">
@@ -1344,7 +1391,7 @@ function rhEmployeesPage() {
         <div>
           <h2>Référentiel employés</h2>
         </div>
-        ${rhStatusFilterBar()}
+        ${rhPanelTools("Rechercher un employé…")}
       </div>
       <div class="table-wrap">
         <table class="rh-table">
@@ -1398,7 +1445,7 @@ function rhRetirementPage() {
         <div>
           <h2>Ancienneté et départs à la retraite</h2>
         </div>
-        ${rhStatusFilterBar()}
+        ${rhPanelTools("Rechercher…")}
       </div>
       <div class="table-wrap">
         <table class="rh-table">
@@ -1448,7 +1495,7 @@ function rhCddPage() {
         <div>
           <h2>Suivi des échéances CDD</h2>
         </div>
-        ${rhStatusFilterBar()}
+        ${rhPanelTools("Rechercher un contrat…")}
       </div>
       <div class="table-wrap">
         <table class="rh-table">
@@ -1586,7 +1633,7 @@ function shell() {
             <img class="brand-mark" src="/assets/sen-mines-logo-mark.svg" width="40" height="40" alt="Senegal Mines">
           </button>
           <div class="brand-text">
-            <strong>Senegal Mines</strong>
+            <strong>Senegal <em>Mines</em></strong>
             <span>Production ${esc(state.year)}</span>
           </div>
           <button class="sidebar-toggle" type="button" data-act="toggle-sidebar" title="${state.sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}" aria-label="${state.sidebarCollapsed ? "Déplier le menu" : "Replier le menu"}" aria-expanded="${state.sidebarCollapsed ? "false" : "true"}">
@@ -1855,7 +1902,16 @@ function usersPage() {
   if (!isAdmin()) {
     return `<section class="panel"><p class="empty">Accès réservé aux administrateurs.</p></section>`;
   }
-  const rows = state.users;
+  const q = searchQuery();
+  const rows = (state.users || []).filter((u) => {
+    if (!q) return true;
+    return (
+      textMatch(u.fullName, q) ||
+      textMatch(u.username, q) ||
+      textMatch(ROLE_LABELS[u.role] || u.role, q) ||
+      textMatch(u.active ? "Actif" : "Inactif", q)
+    );
+  });
   const selfId = state.user && state.user.id;
   return `
     <section class="panel">
@@ -1919,7 +1975,7 @@ function usersPage() {
               </tr>`;
                     })
                     .join("")
-                : `<tr><td colspan="5" class="empty">Aucun utilisateur</td></tr>`
+                : `<tr><td colspan="5" class="empty">${q ? `Aucun utilisateur pour « ${esc(state.search.trim())} ».` : "Aucun utilisateur"}</td></tr>`
             }
           </tbody>
         </table>
@@ -1961,7 +2017,16 @@ async function loadAuditLog() {
 }
 
 function auditPage() {
-  const rows = state.audit;
+  const q = searchQuery();
+  const rows = (state.audit || []).filter((entry) => {
+    if (!q) return true;
+    return (
+      textMatch(String(entry.id), q) ||
+      textMatch(formatAuditDate(entry.savedAt), q) ||
+      textMatch(AUDIT_SOURCE_LABELS[entry.source] || entry.source, q) ||
+      textMatch(formatBytes(entry.bytes), q)
+    );
+  });
   return `
     <section class="panel">
       <div class="panel-head">
@@ -2008,7 +2073,7 @@ function auditPage() {
                     .join("")}
                 </tbody>
               </table></div>`
-            : `<p class="empty">Aucune version enregistrée pour le moment. Modifiez une saisie pour créer une entrée dans le journal.</p>`
+            : `<p class="empty">${q ? `Aucune entrée pour « ${esc(state.search.trim())} ».` : "Aucune version enregistrée pour le moment. Modifiez une saisie pour créer une entrée dans le journal."}</p>`
       }
     </section>`;
 }
@@ -2899,13 +2964,28 @@ app.addEventListener("input", (event) => {
   }
   if (input.hasAttribute("data-rh-search")) {
     state.rhSearch = input.value;
+    const caret = input.selectionStart;
+    const rhSearchScope = input.getAttribute("data-rh-scope") || "top";
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => render(), 140);
+    searchTimer = setTimeout(() => {
+      render({ focusRhSearch: true, caret, rhSearchScope });
+    }, 140);
   }
 });
 
 app.addEventListener("keydown", (event) => {
   const input = event.target;
+  if (input && input.hasAttribute("data-rh-search")) {
+    if (event.key === "Escape") {
+      state.rhSearch = "";
+      render({
+        focusRhSearch: true,
+        caret: 0,
+        rhSearchScope: input.getAttribute("data-rh-scope") || "top",
+      });
+    }
+    return;
+  }
   if (!input || !input.hasAttribute("data-act-search")) return;
   if (event.key === "Escape") {
     state.search = "";
