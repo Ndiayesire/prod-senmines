@@ -136,6 +136,28 @@ const ROLE_LABELS = {
 };
 
 const TOKEN_KEY = "senmines_token";
+const REMEMBER_KEY = "senmines_remember";
+const REMEMBER_USER_KEY = "senmines_remember_user";
+
+function readStoredToken() {
+  return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || "";
+}
+
+function rememberedUsername() {
+  try {
+    return localStorage.getItem(REMEMBER_USER_KEY) || "";
+  } catch (_) {
+    return "";
+  }
+}
+
+function isRememberEnabled() {
+  try {
+    return localStorage.getItem(REMEMBER_KEY) === "1";
+  } catch (_) {
+    return false;
+  }
+}
 
 function isAppPage(page) {
   return Object.prototype.hasOwnProperty.call(PAGE_TITLES, page);
@@ -447,11 +469,12 @@ const state = {
   sidebarCollapsed: localStorage.getItem("senmines_sidebar") === "1",
   audit: [],
   auditLoading: false,
-  token: localStorage.getItem(TOKEN_KEY) || "",
+  token: readStoredToken(),
   user: null,
   users: [],
   loginError: "",
   loginBusy: false,
+  rememberMe: isRememberEnabled(),
 };
 
 function apiBase() {
@@ -486,11 +509,24 @@ function isAdmin() {
   return state.user && state.user.role === "admin";
 }
 
-function setSession(token, user) {
+function setSession(token, user, opts = {}) {
   state.token = token || "";
   state.user = user || null;
-  if (state.token) localStorage.setItem(TOKEN_KEY, state.token);
-  else localStorage.removeItem(TOKEN_KEY);
+  const remember = opts.remember != null ? !!opts.remember : isRememberEnabled();
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    if (state.token) {
+      if (remember) localStorage.setItem(TOKEN_KEY, state.token);
+      else sessionStorage.setItem(TOKEN_KEY, state.token);
+    }
+    if (opts.username != null) {
+      if (remember && opts.username) localStorage.setItem(REMEMBER_USER_KEY, String(opts.username));
+      else if (!remember) localStorage.removeItem(REMEMBER_USER_KEY);
+    }
+    localStorage.setItem(REMEMBER_KEY, remember ? "1" : "0");
+    state.rememberMe = remember;
+  } catch (_) {}
 }
 
 const app = document.getElementById("app");
@@ -835,6 +871,8 @@ function passwordField({ name, label, autocomplete = "current-password", require
 }
 
 function loginPage() {
+  const userValue = rememberedUsername();
+  const remember = isRememberEnabled();
   return `
     <div class="login-screen">
       <button class="login-theme-btn" type="button" data-act="toggle-theme" title="${state.darkMode ? "Mode clair" : "Mode sombre"}" aria-label="Thème">
@@ -846,13 +884,16 @@ function loginPage() {
         <p class="login-lede">Connexion à la plateforme Sen Mines</p>
         ${state.loginError ? `<p class="login-error">${esc(state.loginError)}</p>` : ""}
         <label>Identifiant
-          <input name="username" autocomplete="username" required value="admin">
+          <input name="username" autocomplete="username" required value="${esc(userValue)}">
         </label>
         ${passwordField({ name: "password", label: "Mot de passe", autocomplete: "current-password" })}
+        <label class="login-remember">
+          <input type="checkbox" name="remember" ${remember ? "checked" : ""}>
+          <span>Se souvenir de moi</span>
+        </label>
         <button class="btn btn-primary login-submit" type="submit" ${state.loginBusy ? "disabled" : ""}>
           ${state.loginBusy ? "Connexion…" : "Se connecter"}
         </button>
-        <p class="login-hint">Compte initial : <strong>admin</strong> / <strong>senmines</strong></p>
       </form>
     </div>`;
 }
@@ -2789,6 +2830,8 @@ app.addEventListener("submit", async (event) => {
     event.preventDefault();
     const username = form.username.value;
     const password = form.password.value;
+    const remember = !!(form.remember && form.remember.checked);
+    state.rememberMe = remember;
     state.loginBusy = true;
     state.loginError = "";
     render({ focusLogin: false });
@@ -2800,7 +2843,7 @@ app.addEventListener("submit", async (event) => {
       });
       const payload = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(payload.error || "Connexion impossible");
-      setSession(payload.token, payload.user);
+      setSession(payload.token, payload.user, { remember, username });
       state.loginBusy = false;
       state.module = "hub";
       try {

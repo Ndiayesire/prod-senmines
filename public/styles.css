@@ -718,11 +718,27 @@ html.theme-dark .rh-empty strong { color: var(--ink); }
   .profile-hero { align-items: flex-start; }
   .profile-meta-row { grid-template-columns: 1fr; }
 }
-.login-hint {
-  margin: 4px 0 0;
-  font-size: 12px;
+.login-remember {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
 }
+.login-remember input {
+  width: 16px !important;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+.login-hint { display: none; }
 .panel-head-actions {
   display: flex;
   gap: 8px;
