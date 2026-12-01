@@ -979,27 +979,41 @@ function rhStatusChip(level, label) {
   return `<span class="rh-chip rh-chip-${tone}">${esc(label)}</span>`;
 }
 
-function rhToolbar({ title, subtitle, actionsHtml = "", showFilters = false }) {
-  return `
-    <div class="panel-head rh-panel-head">
-      <div>
-        <h2>${esc(title)}</h2>
-        ${subtitle ? `<p class="rh-sub">${esc(subtitle)}</p>` : ""}
-      </div>
-      <div class="panel-head-actions">
-        ${showFilters ? `
-          <label class="rh-search">
-            <span class="sr-only">Rechercher</span>
-            <input type="search" name="rhSearch" value="${esc(state.rhSearch || "")}" placeholder="Rechercher…" data-rh-search>
-          </label>
-          <select data-rh-filter aria-label="Filtre alertes">
-            <option value="all" ${state.rhFilter === "all" ? "selected" : ""}>Tous</option>
-            <option value="alerts" ${state.rhFilter === "alerts" ? "selected" : ""}>Alertes seulement</option>
-          </select>
-        ` : ""}
-        ${actionsHtml}
-      </div>
-    </div>`;
+function rhFilterOptions() {
+  if (state.rhPage === "employees") {
+    return [
+      { id: "all", label: "Tous" },
+      { id: "active", label: "Actifs" },
+      { id: "exited", label: "Sortis" },
+      { id: "alerts", label: "Alertes" },
+    ];
+  }
+  if (state.rhPage === "retirement") {
+    return [
+      { id: "all", label: "Tous" },
+      { id: "alerts", label: "Alertes" },
+      { id: "reached", label: "60 ans atteint" },
+      { id: "warn", label: "Sous 3 mois" },
+      { id: "ok", label: "Suivi normal" },
+    ];
+  }
+  if (state.rhPage === "cdd") {
+    return [
+      { id: "all", label: "Tous" },
+      { id: "alerts", label: "Alertes" },
+      { id: "warn", label: "À renouveler" },
+      { id: "expired", label: "Échus" },
+      { id: "ok", label: "Valides" },
+    ];
+  }
+  return [
+    { id: "all", label: "Vue globale" },
+    { id: "alerts", label: "Alertes" },
+  ];
+}
+
+function rhToolsBar(extra = "") {
+  return `<div class="tools">${extra || ""}<button type="button" data-act="rh-reload">${ICONS.refresh}<span>Actualiser</span></button></div>`;
 }
 
 function rhShell() {
@@ -1007,6 +1021,14 @@ function rhShell() {
   const collapsed = state.sidebarCollapsed ? "is-collapsed" : "";
   const title = RH_PAGE_TITLES[state.rhPage] || "RH";
   const badges = rhBadges();
+  const views = state.rhData ? rhViews() : null;
+  const filters = rhFilterOptions();
+  const cta =
+    state.rhPage === "employees" && canWrite()
+      ? `<button class="btn btn-primary topbar-cta" type="button" data-act="rh-emp-new">Nouvel employé</button>`
+      : state.rhPage === "cdd" && canWrite()
+        ? `<button class="btn btn-primary topbar-cta" type="button" data-act="rh-cdd-new">Nouveau CDD</button>`
+        : "";
   return `
     <div class="app-shell ${theme} ${collapsed}">
       <aside class="sidebar ${collapsed}" aria-label="Navigation RH">
@@ -1051,6 +1073,8 @@ function rhShell() {
           </button>
           <div class="user-dropdown" role="menu">
             <button type="button" role="menuitem" data-act="go-hub">${ICONS.home}<span>Modules</span></button>
+            <button type="button" role="menuitem" data-act="user-action" data-action="profil">${ICONS.user}<span>Profil</span></button>
+            <button type="button" role="menuitem" data-act="user-action" data-action="securite">${ICONS.lock}<span>Mot de passe</span></button>
             <button type="button" role="menuitem" class="danger" data-act="user-action" data-action="deconnexion">${ICONS.logout}<span>Déconnexion</span></button>
           </div>
         </div>
@@ -1064,20 +1088,44 @@ function rhShell() {
               </div>
             </div>
             <div class="topbar-actions">
+              <div class="topbar-cluster">
+                <label class="year-select" title="Filtrer">
+                  <span class="year-select-label">Filtre</span>
+                  <select class="year-select-input" data-rh-filter aria-label="Filtrer les données RH">
+                    ${filters.map((f) => `<option value="${esc(f.id)}" ${state.rhFilter === f.id ? "selected" : ""}>${esc(f.label)}</option>`).join("")}
+                  </select>
+                </label>
+                <label class="search">${ICONS.search}<input data-rh-search placeholder="Rechercher…" value="${esc(state.rhSearch || "")}"></label>
+              </div>
               <div class="topbar-cluster topbar-icons">
-                <button class="icon-btn notif-btn" type="button" data-act="rh-show-alerts" title="Alertes RH">
-                  ${ICONS.bell}
-                  ${badges.total ? `<span class="notif-badge">${esc(badges.total)}</span>` : ""}
-                </button>
                 <button class="icon-btn" type="button" data-act="go-hub" title="Modules">${ICONS.home}</button>
                 <button class="icon-btn" type="button" data-act="toggle-theme" title="${state.darkMode ? "Mode clair" : "Mode sombre"}">${ICONS.moon}</button>
+                <button class="icon-btn notif-btn" type="button" data-act="rh-show-alerts" title="Alertes RH">
+                  ${ICONS.bell}
+                  ${badges.total ? `<span class="notif-badge">${badges.total > 9 ? "9+" : esc(badges.total)}</span>` : ""}
+                </button>
+                <button class="icon-btn" type="button" data-act="rh-reload" title="Actualiser">${ICONS.refresh}</button>
               </div>
+              ${cta}
             </div>
           </div>
         </header>
-        <div class="content">
-          ${rhContent()}
+        <div class="subbar">
+          <div class="meta-pills">
+            <div class="pill">Aujourd'hui: <strong>${esc(todayLabel())}</strong></div>
+            <div class="pill">Effectif: <strong>${esc(views ? views.summary.active : "—")}</strong></div>
+            <div class="pill">Alertes: <strong>${esc(badges.total || 0)}</strong></div>
+            ${views && views.meta.importedAt ? `<div class="pill">Import: <strong>${esc(new Date(views.meta.importedAt).toLocaleDateString("fr-FR"))}</strong></div>` : ""}
+          </div>
+          <div class="year-month-nav">
+            <div class="months">
+              ${filters.map((f) => `
+                <button type="button" data-act="rh-filter" data-filter="${esc(f.id)}" class="${state.rhFilter === f.id ? "active" : ""}">${esc(f.label)}</button>
+              `).join("")}
+            </div>
+          </div>
         </div>
+        <main class="content">${rhContent()}</main>
       </div>
     </div>`;
 }
@@ -1090,14 +1138,34 @@ function rhMatchQuery(row, q) {
   return textMatch(hay, q);
 }
 
+function rhApplyEmployeeFilter(rows) {
+  const f = state.rhFilter || "all";
+  if (f === "active") return rows.filter((e) => !e.exitDate && e.active);
+  if (f === "exited") return rows.filter((e) => !!e.exitDate);
+  if (f === "alerts") return rows.filter((e) => e.alertLevel === "warn" || e.alertLevel === "reached");
+  if (f === "reached") return rows.filter((e) => e.alertLevel === "reached");
+  if (f === "warn") return rows.filter((e) => e.alertLevel === "warn");
+  if (f === "ok") return rows.filter((e) => e.alertLevel === "ok");
+  return rows;
+}
+
+function rhApplyCddFilter(rows) {
+  const f = state.rhFilter || "all";
+  if (f === "alerts") return rows.filter((c) => c.alertLevel === "warn" || c.alertLevel === "expired");
+  if (f === "warn") return rows.filter((c) => c.alertLevel === "warn");
+  if (f === "expired") return rows.filter((c) => c.alertLevel === "expired");
+  if (f === "ok") return rows.filter((c) => c.alertLevel === "ok");
+  return rows;
+}
+
 function rhContent() {
   if (state.rhLoading && !state.rhData) {
-    return `<section class="panel"><div class="empty rh-empty"><strong>Chargement RH…</strong></div></section>`;
+    return `<section class="panel"><div class="empty"><strong>Chargement RH…</strong></div></section>`;
   }
   if (!state.rhData) {
     return `
       <section class="panel">
-        <div class="empty rh-empty">
+        <div class="empty">
           <strong>Données RH indisponibles</strong>
           <p>Impossible de charger le référentiel employés / CDD.</p>
           <button class="btn btn-primary" type="button" data-act="rh-reload">Réessayer</button>
@@ -1114,102 +1182,110 @@ function rhContent() {
 function rhBoardPage() {
   const views = rhViews();
   const s = views.summary;
-  const imported = views.meta.importedAt
-    ? new Date(views.meta.importedAt).toLocaleString("fr-FR")
-    : "—";
+  const q = String(state.rhSearch || "").trim().toLowerCase();
+  let retirementRows = views.retirementAlerts.filter((e) => rhMatchQuery(e, q));
+  let cddRows = views.cddAlerts.filter((c) => rhMatchQuery(c, q));
+  if (state.rhFilter === "alerts") {
+    // already alert lists
+  } else if (state.rhFilter && state.rhFilter !== "all") {
+    retirementRows = rhApplyEmployeeFilter(views.employees).filter((e) => rhMatchQuery(e, q));
+    cddRows = rhApplyCddFilter(views.cddContracts).filter((c) => rhMatchQuery(c, q));
+  }
   return `
-    <section class="panel">
-      ${rhToolbar({
-        title: "Tableau de bord RH",
-        subtitle: "Alertes retraite (3 mois) et échéances CDD (1 mois) — importé le " + imported,
-        actionsHtml: `<button class="btn" type="button" data-act="rh-reload">${ICONS.refresh}<span>Actualiser</span></button>`,
-      })}
-      <div class="rh-kpi-grid">
-        <article class="rh-kpi"><span>Effectif actif</span><strong>${esc(s.active)}</strong></article>
-        <article class="rh-kpi"><span>Employés suivis</span><strong>${esc(s.employees)}</strong></article>
-        <article class="rh-kpi rh-kpi-warn"><span>Alertes retraite</span><strong>${esc(s.retirementAlerts)}</strong></article>
-        <article class="rh-kpi rh-kpi-danger"><span>Âge 60 ans atteint</span><strong>${esc(s.retirementReached)}</strong></article>
-        <article class="rh-kpi"><span>Contrats CDD</span><strong>${esc(s.cdd)}</strong></article>
-        <article class="rh-kpi rh-kpi-warn"><span>Alertes CDD</span><strong>${esc(s.cddAlerts)}</strong></article>
-      </div>
-      <div class="rh-board-grid">
-        <div class="rh-board-card">
-          <div class="rh-board-card-head">
-            <h3>Retraite à surveiller</h3>
-            <button class="btn ghost" type="button" data-act="rh-page" data-page="retirement">Voir tout</button>
-          </div>
-          ${views.retirementAlerts.length ? `
-            <div class="table-wrap">
-              <table class="rh-table">
-                <thead><tr><th>Matricule</th><th>Nom</th><th>Âge</th><th>Retraite</th><th>Statut</th></tr></thead>
-                <tbody>
-                  ${views.retirementAlerts.slice(0, 8).map((e) => `
-                    <tr>
-                      <td>${esc(e.matricule)}</td>
-                      <td>${esc(e.fullName)}</td>
-                      <td>${e.age != null ? esc(e.age) : "—"}</td>
-                      <td>${esc(window.SenRh.formatFrDate(e.retirementDate))}</td>
-                      <td>${rhStatusChip(e.alertLevel, e.alertLabel)}</td>
-                    </tr>`).join("")}
-                </tbody>
-              </table>
-            </div>` : `<p class="rh-empty-inline">Aucune alerte retraite pour le moment.</p>`}
+    ${rhToolsBar(`<button class="primary" type="button" data-act="rh-page" data-page="retirement">Ouvrir retraite</button><button type="button" data-act="rh-page" data-page="cdd">Ouvrir CDD</button>`)}
+    <div class="note">Alertes retraite : 3 mois avant 60 ans. Alertes CDD : 1 mois avant échéance. Calculs à la date du jour.</div>
+    <div class="kpi-grid">
+      ${kpi("Effectif actif", s.active, "collaborateurs en poste", "teal", "people")}
+      ${kpi("Employés suivis", s.employees, "fiches référentiel", "blue", "user")}
+      ${kpi("Alertes retraite", s.retirementAlerts, "sous 3 mois ou âge atteint", s.retirementAlerts ? "orange" : "green", "alert")}
+      ${kpi("Âge 60 ans atteint", s.retirementReached, "départs à traiter", s.retirementReached ? "red" : "green", "alert")}
+      ${kpi("Contrats CDD", s.cdd, "suivi 2026", "teal", "note")}
+      ${kpi("Alertes CDD", s.cddAlerts, "renouvellement / échéance", s.cddAlerts ? "orange" : "green", "bell")}
+      ${kpi("CDD échus", s.cddExpired, "contrats dépassés", s.cddExpired ? "red" : "green", "audit")}
+      ${kpi("Sources Excel", (views.meta.sources || []).length, "fichiers importés", "blue", "boxes")}
+    </div>
+    <section class="panel anim-rise">
+      <div class="panel-head">
+        <div>
+          <h2>Retraite à surveiller</h2>
         </div>
-        <div class="rh-board-card">
-          <div class="rh-board-card-head">
-            <h3>Échéances CDD</h3>
-            <button class="btn ghost" type="button" data-act="rh-page" data-page="cdd">Voir tout</button>
-          </div>
-          ${views.cddAlerts.length ? `
-            <div class="table-wrap">
-              <table class="rh-table">
-                <thead><tr><th>Nom</th><th>Fin</th><th>Jours</th><th>Statut</th></tr></thead>
-                <tbody>
-                  ${views.cddAlerts.slice(0, 8).map((c) => `
-                    <tr>
-                      <td>${esc(c.name)}</td>
-                      <td>${esc(c.endDateFr)}</td>
-                      <td>${c.daysLeft != null ? esc(c.daysLeft) : "—"}</td>
-                      <td>${rhStatusChip(c.alertLevel, c.alertLabel)}</td>
-                    </tr>`).join("")}
-                </tbody>
-              </table>
-            </div>` : `<p class="rh-empty-inline">Aucune alerte CDD pour le moment.</p>`}
-          ${views.cddRecap.length ? `
-            <div class="rh-recap">
-              <h4>Récapitulatif des échéances</h4>
-              <ul>
-                ${views.cddRecap.map((r) => `
-                  <li>
-                    <strong>${esc(window.SenRh.formatFrDate(r.endDate))}</strong>
-                    — ${esc(r.count)} personne(s)
-                    ${r.categories ? `<span class="rh-muted">(${esc(r.categories)})</span>` : ""}
-                  </li>`).join("")}
-              </ul>
-            </div>` : ""}
-        </div>
+        <button class="btn" type="button" data-act="rh-page" data-page="retirement">Voir la feuille</button>
       </div>
+      ${retirementRows.length ? `
+        <div class="table-wrap">
+          <table class="rh-table">
+            <thead><tr><th>Matricule</th><th>Nom</th><th>Âge</th><th>Retraite</th><th>Statut</th></tr></thead>
+            <tbody>
+              ${retirementRows.slice(0, 10).map((e) => `
+                <tr class="${e.alertLevel === "warn" || e.alertLevel === "reached" ? "rh-row-alert" : ""}">
+                  <td>${esc(e.matricule)}</td>
+                  <td>${esc(e.fullName)}</td>
+                  <td>${e.age != null ? esc(e.age) : "—"}</td>
+                  <td>${esc(window.SenRh.formatFrDate(e.retirementDate))}</td>
+                  <td>${rhStatusChip(e.alertLevel, e.alertLabel)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>` : `<div class="empty">Aucune alerte retraite pour le filtre actuel.</div>`}
+    </section>
+    <section class="panel anim-rise">
+      <div class="panel-head">
+        <div>
+          <h2>Échéances CDD</h2>
+        </div>
+        <button class="btn" type="button" data-act="rh-page" data-page="cdd">Voir la feuille</button>
+      </div>
+      ${cddRows.length ? `
+        <div class="table-wrap">
+          <table class="rh-table">
+            <thead><tr><th>Nom</th><th>Fin</th><th>Jours</th><th>Catégorie</th><th>Statut</th></tr></thead>
+            <tbody>
+              ${cddRows.slice(0, 10).map((c) => `
+                <tr class="${c.alertLevel === "warn" || c.alertLevel === "expired" ? "rh-row-alert" : ""}">
+                  <td>${esc(c.name)}</td>
+                  <td>${esc(c.endDateFr)}</td>
+                  <td>${c.daysLeft != null ? esc(c.daysLeft) : "—"}</td>
+                  <td>${esc(c.category || "—")}</td>
+                  <td>${rhStatusChip(c.alertLevel, c.alertLabel)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>` : `<div class="empty">Aucune alerte CDD pour le filtre actuel.</div>`}
+      ${views.cddRecap.length ? `
+        <div class="rh-recap">
+          <h4>Récapitulatif des échéances</h4>
+          <ul>
+            ${views.cddRecap.map((r) => `
+              <li>
+                <strong>${esc(window.SenRh.formatFrDate(r.endDate))}</strong>
+                — ${esc(r.count)} personne(s)
+                ${r.categories ? `<span class="rh-muted">(${esc(r.categories)})</span>` : ""}
+              </li>`).join("")}
+          </ul>
+        </div>` : ""}
     </section>`;
 }
 
 function rhEmployeesPage() {
   const views = rhViews();
   const q = String(state.rhSearch || "").trim().toLowerCase();
-  const rows = views.employees.filter((e) => rhMatchQuery(e, q));
+  const rows = rhApplyEmployeeFilter(views.employees.filter((e) => rhMatchQuery(e, q)));
+  const activeCount = views.employees.filter((e) => !e.exitDate).length;
+  const exitedCount = views.employees.length - activeCount;
   return `
-    <section class="panel">
-      ${rhToolbar({
-        title: "Employés",
-        subtitle: rows.length + " fiche(s) — source ancienneté / retraite",
-        showFilters: false,
-        actionsHtml: `
-          <label class="rh-search">
-            <span class="sr-only">Rechercher</span>
-            <input type="search" value="${esc(state.rhSearch || "")}" placeholder="Matricule, nom…" data-rh-search>
-          </label>
-          ${canWrite() ? `<button class="btn btn-primary" type="button" data-act="rh-emp-new">Nouvel employé</button>` : ""}
-        `,
-      })}
+    ${rhToolsBar(canWrite() ? `<button class="primary" type="button" data-act="rh-emp-new">Nouvel employé</button>` : "")}
+    <div class="kpi-grid">
+      ${kpi("Fiches", rows.length, "après filtre / recherche", "teal", "people")}
+      ${kpi("Actifs", activeCount, "sans date de sortie", "green", "user")}
+      ${kpi("Sortis", exitedCount, "historique", exitedCount ? "orange" : "blue", "audit")}
+      ${kpi("Alertes retraite", views.summary.retirementAlerts, "à traiter", views.summary.retirementAlerts ? "red" : "green", "alert")}
+    </div>
+    <section class="panel anim-rise">
+      <div class="panel-head">
+        <div>
+          <h2>Référentiel employés</h2>
+        </div>
+      </div>
       <div class="table-wrap">
         <table class="rh-table">
           <thead>
@@ -1236,8 +1312,8 @@ function rhEmployeesPage() {
                 <td>${esc(window.SenRh.formatFrDate(e.exitDate))}</td>
                 <td>${esc(e.contract || "—")}</td>
                 <td>${rhStatusChip(e.exitDate ? "exited" : "ok", e.exitDate ? "Sorti" : "Actif")}</td>
-                ${canWrite() ? `<td class="rh-actions"><button class="btn ghost" type="button" data-act="rh-emp-edit" data-id="${esc(e.id)}">Modifier</button></td>` : ""}
-              </tr>`).join("") : `<tr><td colspan="${canWrite() ? 9 : 8}">Aucun employé</td></tr>`}
+                ${canWrite() ? `<td class="rh-actions"><button class="btn" type="button" data-act="rh-emp-edit" data-id="${esc(e.id)}">Modifier</button></td>` : ""}
+              </tr>`).join("") : `<tr><td colspan="${canWrite() ? 9 : 8}" class="empty">Aucun employé pour ce filtre.</td></tr>`}
           </tbody>
         </table>
       </div>
@@ -1247,18 +1323,22 @@ function rhEmployeesPage() {
 function rhRetirementPage() {
   const views = rhViews();
   const q = String(state.rhSearch || "").trim().toLowerCase();
-  let rows = views.employees.filter((e) => rhMatchQuery(e, q));
-  if (state.rhFilter === "alerts") {
-    rows = rows.filter((e) => e.alertLevel === "warn" || e.alertLevel === "reached");
-  }
+  const rows = rhApplyEmployeeFilter(views.employees.filter((e) => rhMatchQuery(e, q)));
   return `
-    <section class="panel">
-      ${rhToolbar({
-        title: "Ancienneté / Retraite",
-        subtitle: "Retraite estimée à 60 ans — alerte 3 mois avant",
-        showFilters: true,
-      })}
-      <div class="rh-rule-banner">Alerte automatique dès 3 mois avant le 60ᵉ anniversaire. Les calculs sont recalculés à la date du jour.</div>
+    ${rhToolsBar(`<button class="primary" type="button" data-act="rh-filter" data-filter="alerts">Voir les alertes</button>`)}
+    <div class="note">Retraite estimée au 60ᵉ anniversaire. Alerte automatique dès 3 mois avant.</div>
+    <div class="kpi-grid">
+      ${kpi("Lignes affichées", rows.length, "filtre courant", "teal", "people")}
+      ${kpi("Alertes", views.summary.retirementAlerts, "warn + atteint", views.summary.retirementAlerts ? "orange" : "green", "alert")}
+      ${kpi("Âge atteint", views.summary.retirementReached, "60 ans et plus", views.summary.retirementReached ? "red" : "green", "alert")}
+      ${kpi("Suivi normal", views.employees.filter((e) => e.alertLevel === "ok").length, "hors alerte", "blue", "trend")}
+    </div>
+    <section class="panel anim-rise">
+      <div class="panel-head">
+        <div>
+          <h2>Ancienneté et départs à la retraite</h2>
+        </div>
+      </div>
       <div class="table-wrap">
         <table class="rh-table">
           <thead>
@@ -1282,7 +1362,7 @@ function rhRetirementPage() {
                 <td>${esc(window.SenRh.formatFrDate(e.retirementDate))}</td>
                 <td>${esc(window.SenRh.formatFrDate(e.alertDate))}</td>
                 <td>${rhStatusChip(e.alertLevel, e.alertLabel)}</td>
-              </tr>`).join("") : `<tr><td colspan="7">Aucune ligne</td></tr>`}
+              </tr>`).join("") : `<tr><td colspan="7" class="empty">Aucune ligne pour ce filtre.</td></tr>`}
           </tbody>
         </table>
       </div>
@@ -1292,21 +1372,22 @@ function rhRetirementPage() {
 function rhCddPage() {
   const views = rhViews();
   const q = String(state.rhSearch || "").trim().toLowerCase();
-  let rows = views.cddContracts.filter((c) => rhMatchQuery(c, q));
-  if (state.rhFilter === "alerts") {
-    rows = rows.filter((c) => c.alertLevel === "warn" || c.alertLevel === "expired");
-  }
+  const rows = rhApplyCddFilter(views.cddContracts.filter((c) => rhMatchQuery(c, q)));
   return `
-    <section class="panel">
-      ${rhToolbar({
-        title: "Contrats CDD",
-        subtitle: "Renouvellement à prévoir 1 mois avant la date de fin",
-        showFilters: true,
-        actionsHtml: canWrite()
-          ? `<button class="btn btn-primary" type="button" data-act="rh-cdd-new">Nouveau CDD</button>`
-          : "",
-      })}
-      <div class="rh-rule-banner">Alerte automatique à partir de 30 jours avant l’échéance du contrat.</div>
+    ${rhToolsBar(canWrite() ? `<button class="primary" type="button" data-act="rh-cdd-new">Nouveau CDD</button>` : `<button class="primary" type="button" data-act="rh-filter" data-filter="alerts">Voir les alertes</button>`)}
+    <div class="note">Renouvellement à prévoir automatiquement 1 mois avant la date de fin.</div>
+    <div class="kpi-grid">
+      ${kpi("Contrats affichés", rows.length, "filtre courant", "teal", "note")}
+      ${kpi("Alertes CDD", views.summary.cddAlerts, "sous 30 jours / échus", views.summary.cddAlerts ? "orange" : "green", "bell")}
+      ${kpi("Échus", views.summary.cddExpired, "date dépassée", views.summary.cddExpired ? "red" : "green", "alert")}
+      ${kpi("Échéances", views.cddRecap.length, "dates regroupées", "blue", "audit")}
+    </div>
+    <section class="panel anim-rise">
+      <div class="panel-head">
+        <div>
+          <h2>Suivi des échéances CDD</h2>
+        </div>
+      </div>
       <div class="table-wrap">
         <table class="rh-table">
           <thead>
@@ -1331,12 +1412,24 @@ function rhCddPage() {
                 <td>${esc(c.category || "—")}</td>
                 <td>${c.daysLeft != null ? esc(c.daysLeft) : "—"}</td>
                 <td>${rhStatusChip(c.alertLevel, c.alertLabel)}</td>
-                ${canWrite() ? `<td class="rh-actions"><button class="btn ghost" type="button" data-act="rh-cdd-edit" data-id="${esc(c.id)}">Modifier</button></td>` : ""}
-              </tr>`).join("") : `<tr><td colspan="${canWrite() ? 8 : 7}">Aucun contrat CDD</td></tr>`}
+                ${canWrite() ? `<td class="rh-actions"><button class="btn" type="button" data-act="rh-cdd-edit" data-id="${esc(c.id)}">Modifier</button></td>` : ""}
+              </tr>`).join("") : `<tr><td colspan="${canWrite() ? 8 : 7}" class="empty">Aucun contrat pour ce filtre.</td></tr>`}
           </tbody>
         </table>
       </div>
-    </section>`;
+    </section>
+    ${views.cddRecap.length ? `
+      <section class="panel anim-rise">
+        <div class="panel-head"><div><h2>Récapitulatif des échéances</h2></div></div>
+        <ul class="obs-list">
+          ${views.cddRecap.map((r) => `
+            <li>
+              <strong>${esc(window.SenRh.formatFrDate(r.endDate))}</strong>
+              — ${esc(r.count)} personne(s)
+              ${r.categories ? `· ${esc(r.categories)}` : ""}
+            </li>`).join("")}
+        </ul>
+      </section>` : ""}`;
 }
 
 function searchQuery() {
@@ -2832,6 +2925,11 @@ app.addEventListener("click", async (event) => {
     render();
     return;
   }
+  if (act === "rh-filter") {
+    state.rhFilter = button.dataset.filter || "all";
+    render();
+    return;
+  }
   if (act === "rh-reload") {
     try {
       await loadRhData({ force: true });
@@ -3139,7 +3237,8 @@ app.addEventListener("click", async (event) => {
 app.addEventListener("change", async (event) => {
   const input = event.target;
   if (input.hasAttribute("data-rh-filter")) {
-    state.rhFilter = input.value === "alerts" ? "alerts" : "all";
+    const allowed = new Set(rhFilterOptions().map((f) => f.id));
+    state.rhFilter = allowed.has(input.value) ? input.value : "all";
     render();
     return;
   }
