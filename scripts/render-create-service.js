@@ -61,7 +61,7 @@ async function main() {
       plan: "free",
       region: "oregon",
       numInstances: 1,
-      buildCommand: "npm install --omit=dev",
+      buildCommand: "npm install --omit=dev --omit=optional",
       startCommand: "npm start",
       healthCheckPath: "/",
     },
@@ -78,10 +78,10 @@ async function main() {
       env: "node",
       plan: "free",
       region: "oregon",
-      buildCommand: "npm install --omit=dev",
+      buildCommand: "npm install --omit=dev --omit=optional",
       startCommand: "npm start",
       envSpecificDetails: {
-        buildCommand: "npm install --omit=dev",
+        buildCommand: "npm install --omit=dev --omit=optional",
         startCommand: "npm start",
       },
     };
