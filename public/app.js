@@ -967,16 +967,27 @@ function rhBadges() {
   };
 }
 
+function rhStatusTone(level) {
+  if (level === "reached" || level === "expired") return "danger";
+  if (level === "warn") return "warn";
+  if (level === "missing" || level === "exited") return "muted";
+  return "ok";
+}
+
 function rhStatusChip(level, label) {
-  const tone =
-    level === "reached" || level === "expired"
-      ? "danger"
-      : level === "warn"
-        ? "warn"
-        : level === "missing" || level === "exited"
-          ? "muted"
-          : "ok";
-  return `<span class="rh-chip rh-chip-${tone}">${esc(label)}</span>`;
+  return `<span class="rh-chip rh-chip-${rhStatusTone(level)}">${esc(label)}</span>`;
+}
+
+function rhStatusCell(level, label, { quiet = false } = {}) {
+  const tone = rhStatusTone(level);
+  let cellClass = "calc";
+  if (!quiet) {
+    if (tone === "danger") cellClass += " rh-cell-danger";
+    else if (tone === "warn") cellClass += " rh-cell-warn";
+  } else if (tone === "danger" || tone === "warn") {
+    cellClass += " rh-cell-quiet";
+  }
+  return `<td class="${cellClass}">${rhStatusChip(level, label)}</td>`;
 }
 
 function rhFilterOptions() {
@@ -1014,6 +1025,54 @@ function rhFilterOptions() {
 
 function rhToolsBar(extra = "") {
   return `<div class="tools">${extra || ""}<button type="button" data-act="rh-reload">${ICONS.refresh}<span>Actualiser</span></button></div>`;
+}
+
+function rhStatusCounts() {
+  const views = rhViews();
+  if (!views) return {};
+  if (state.rhPage === "employees") {
+    return {
+      all: views.employees.length,
+      active: views.employees.filter((e) => !e.exitDate && e.active).length,
+      exited: views.employees.filter((e) => !!e.exitDate).length,
+      alerts: views.summary.retirementAlerts,
+    };
+  }
+  if (state.rhPage === "retirement") {
+    return {
+      all: views.employees.length,
+      alerts: views.summary.retirementAlerts,
+      reached: views.employees.filter((e) => e.alertLevel === "reached").length,
+      warn: views.employees.filter((e) => e.alertLevel === "warn").length,
+      ok: views.employees.filter((e) => e.alertLevel === "ok").length,
+    };
+  }
+  if (state.rhPage === "cdd") {
+    return {
+      all: views.cddContracts.length,
+      alerts: views.summary.cddAlerts,
+      warn: views.cddContracts.filter((c) => c.alertLevel === "warn").length,
+      expired: views.cddContracts.filter((c) => c.alertLevel === "expired").length,
+      ok: views.cddContracts.filter((c) => c.alertLevel === "ok").length,
+    };
+  }
+  return {
+    all: views.summary.employees + views.summary.cdd,
+    alerts: views.summary.retirementAlerts + views.summary.cddAlerts,
+  };
+}
+
+function rhStatusFilterBar() {
+  const options = rhFilterOptions();
+  const counts = rhStatusCounts();
+  return `
+    <div class="months rh-filter-months" role="group" aria-label="Filtrer par statut">
+      ${options.map((f) => {
+        const count = counts[f.id];
+        const label = count != null ? f.label + " (" + count + ")" : f.label;
+        return `<button type="button" data-act="rh-filter" data-filter="${esc(f.id)}" class="${state.rhFilter === f.id ? "active" : ""}">${esc(label)}</button>`;
+      }).join("")}
+    </div>`;
 }
 
 function rhShell() {
@@ -1214,15 +1273,15 @@ function rhBoardPage() {
       ${retirementRows.length ? `
         <div class="table-wrap">
           <table class="rh-table">
-            <thead><tr><th>Matricule</th><th>Nom</th><th>Âge</th><th>Retraite</th><th>Statut</th></tr></thead>
+            <thead><tr><th>Matricule</th><th class="text">Nom</th><th>Âge</th><th>Retraite</th><th>Statut</th></tr></thead>
             <tbody>
               ${retirementRows.slice(0, 10).map((e) => `
-                <tr class="${e.alertLevel === "warn" || e.alertLevel === "reached" ? "rh-row-alert" : ""}">
-                  <td>${esc(e.matricule)}</td>
-                  <td>${esc(e.fullName)}</td>
-                  <td>${e.age != null ? esc(e.age) : "—"}</td>
-                  <td>${esc(window.SenRh.formatFrDate(e.retirementDate))}</td>
-                  <td>${rhStatusChip(e.alertLevel, e.alertLabel)}</td>
+                <tr>
+                  <td class="num">${esc(e.matricule)}</td>
+                  <td class="text">${esc(e.fullName)}</td>
+                  <td class="num">${e.age != null ? esc(e.age) : "—"}</td>
+                  <td class="calc">${esc(window.SenRh.formatFrDate(e.retirementDate))}</td>
+                  ${rhStatusCell(e.alertLevel, e.alertLabel, { quiet: true })}
                 </tr>`).join("")}
             </tbody>
           </table>
@@ -1238,15 +1297,15 @@ function rhBoardPage() {
       ${cddRows.length ? `
         <div class="table-wrap">
           <table class="rh-table">
-            <thead><tr><th>Nom</th><th>Fin</th><th>Jours</th><th>Catégorie</th><th>Statut</th></tr></thead>
+            <thead><tr><th class="text">Nom</th><th>Fin</th><th>Jours</th><th>Catégorie</th><th>Statut</th></tr></thead>
             <tbody>
               ${cddRows.slice(0, 10).map((c) => `
-                <tr class="${c.alertLevel === "warn" || c.alertLevel === "expired" ? "rh-row-alert" : ""}">
-                  <td>${esc(c.name)}</td>
-                  <td>${esc(c.endDateFr)}</td>
-                  <td>${c.daysLeft != null ? esc(c.daysLeft) : "—"}</td>
-                  <td>${esc(c.category || "—")}</td>
-                  <td>${rhStatusChip(c.alertLevel, c.alertLabel)}</td>
+                <tr>
+                  <td class="text">${esc(c.name)}</td>
+                  <td class="calc">${esc(c.endDateFr)}</td>
+                  <td class="num">${c.daysLeft != null ? esc(c.daysLeft) : "—"}</td>
+                  <td class="calc">${esc(c.category || "—")}</td>
+                  ${rhStatusCell(c.alertLevel, c.alertLabel, { quiet: true })}
                 </tr>`).join("")}
             </tbody>
           </table>
@@ -1285,14 +1344,15 @@ function rhEmployeesPage() {
         <div>
           <h2>Référentiel employés</h2>
         </div>
+        ${rhStatusFilterBar()}
       </div>
       <div class="table-wrap">
         <table class="rh-table">
           <thead>
             <tr>
               <th>Matricule</th>
-              <th>Nom</th>
-              <th>Prénom</th>
+              <th class="text">Nom</th>
+              <th class="text">Prénom</th>
               <th>Naissance</th>
               <th>Embauche</th>
               <th>Sortie</th>
@@ -1304,14 +1364,14 @@ function rhEmployeesPage() {
           <tbody>
             ${rows.length ? rows.map((e) => `
               <tr>
-                <td>${esc(e.matricule)}</td>
-                <td>${esc(e.lastName)}</td>
-                <td>${esc(e.firstName)}</td>
-                <td>${esc(window.SenRh.formatFrDate(e.birthDate))}</td>
-                <td>${esc(window.SenRh.formatFrDate(e.hireDate))}</td>
-                <td>${esc(window.SenRh.formatFrDate(e.exitDate))}</td>
-                <td>${esc(e.contract || "—")}</td>
-                <td>${rhStatusChip(e.exitDate ? "exited" : "ok", e.exitDate ? "Sorti" : "Actif")}</td>
+                <td class="num">${esc(e.matricule)}</td>
+                <td class="text">${esc(e.lastName)}</td>
+                <td class="text">${esc(e.firstName)}</td>
+                <td class="calc">${esc(window.SenRh.formatFrDate(e.birthDate))}</td>
+                <td class="calc">${esc(window.SenRh.formatFrDate(e.hireDate))}</td>
+                <td class="calc">${esc(window.SenRh.formatFrDate(e.exitDate))}</td>
+                <td class="calc">${esc(e.contract || "—")}</td>
+                ${rhStatusCell(e.exitDate ? "exited" : "ok", e.exitDate ? "Sorti" : "Actif")}
                 ${canWrite() ? `<td class="rh-actions"><button class="btn" type="button" data-act="rh-emp-edit" data-id="${esc(e.id)}">Modifier</button></td>` : ""}
               </tr>`).join("") : `<tr><td colspan="${canWrite() ? 9 : 8}" class="empty">Aucun employé pour ce filtre.</td></tr>`}
           </tbody>
@@ -1338,13 +1398,14 @@ function rhRetirementPage() {
         <div>
           <h2>Ancienneté et départs à la retraite</h2>
         </div>
+        ${rhStatusFilterBar()}
       </div>
       <div class="table-wrap">
         <table class="rh-table">
           <thead>
             <tr>
               <th>Matricule</th>
-              <th>Nom</th>
+              <th class="text">Nom</th>
               <th>Ancienneté</th>
               <th>Âge</th>
               <th>Retraite estimée</th>
@@ -1354,14 +1415,14 @@ function rhRetirementPage() {
           </thead>
           <tbody>
             ${rows.length ? rows.map((e) => `
-              <tr class="${e.alertLevel === "warn" || e.alertLevel === "reached" ? "rh-row-alert" : ""}">
-                <td>${esc(e.matricule)}</td>
-                <td>${esc(e.fullName)}</td>
-                <td>${esc((e.seniority && e.seniority.label) || "—")}</td>
-                <td>${e.age != null ? esc(e.age) : "—"}</td>
-                <td>${esc(window.SenRh.formatFrDate(e.retirementDate))}</td>
-                <td>${esc(window.SenRh.formatFrDate(e.alertDate))}</td>
-                <td>${rhStatusChip(e.alertLevel, e.alertLabel)}</td>
+              <tr>
+                <td class="num">${esc(e.matricule)}</td>
+                <td class="text">${esc(e.fullName)}</td>
+                <td class="calc">${esc((e.seniority && e.seniority.label) || "—")}</td>
+                <td class="num">${e.age != null ? esc(e.age) : "—"}</td>
+                <td class="calc">${esc(window.SenRh.formatFrDate(e.retirementDate))}</td>
+                <td class="calc">${esc(window.SenRh.formatFrDate(e.alertDate))}</td>
+                ${rhStatusCell(e.alertLevel, e.alertLabel)}
               </tr>`).join("") : `<tr><td colspan="7" class="empty">Aucune ligne pour ce filtre.</td></tr>`}
           </tbody>
         </table>
@@ -1387,13 +1448,14 @@ function rhCddPage() {
         <div>
           <h2>Suivi des échéances CDD</h2>
         </div>
+        ${rhStatusFilterBar()}
       </div>
       <div class="table-wrap">
         <table class="rh-table">
           <thead>
             <tr>
               <th>N°</th>
-              <th>Nom</th>
+              <th class="text">Nom</th>
               <th>Début</th>
               <th>Fin</th>
               <th>Catégorie</th>
@@ -1404,14 +1466,14 @@ function rhCddPage() {
           </thead>
           <tbody>
             ${rows.length ? rows.map((c) => `
-              <tr class="${c.alertLevel === "warn" || c.alertLevel === "expired" ? "rh-row-alert" : ""}">
-                <td>${esc(c.number)}</td>
-                <td>${esc(c.name)}</td>
-                <td>${esc(c.startDateFr)}</td>
-                <td>${esc(c.endDateFr)}</td>
-                <td>${esc(c.category || "—")}</td>
-                <td>${c.daysLeft != null ? esc(c.daysLeft) : "—"}</td>
-                <td>${rhStatusChip(c.alertLevel, c.alertLabel)}</td>
+              <tr>
+                <td class="num">${esc(c.number)}</td>
+                <td class="text">${esc(c.name)}</td>
+                <td class="calc">${esc(c.startDateFr)}</td>
+                <td class="calc">${esc(c.endDateFr)}</td>
+                <td class="calc">${esc(c.category || "—")}</td>
+                <td class="num">${c.daysLeft != null ? esc(c.daysLeft) : "—"}</td>
+                ${rhStatusCell(c.alertLevel, c.alertLabel)}
                 ${canWrite() ? `<td class="rh-actions"><button class="btn" type="button" data-act="rh-cdd-edit" data-id="${esc(c.id)}">Modifier</button></td>` : ""}
               </tr>`).join("") : `<tr><td colspan="${canWrite() ? 8 : 7}" class="empty">Aucun contrat pour ce filtre.</td></tr>`}
           </tbody>
@@ -3420,24 +3482,31 @@ async function saveRhData(next, toastMsg) {
   return body;
 }
 
-function showRhFormModal({ title, fieldsHtml, confirmLabel = "Enregistrer" }) {
+function showRhFormModal({ title, message, fieldsHtml, confirmLabel = "Enregistrer" }) {
   return new Promise((resolve) => {
     const finish = (value) => {
+      document.removeEventListener("keydown", onKey);
       closeModal();
       resolve(value);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") finish(null);
     };
     modalHost.className = "is-open";
     modalHost.innerHTML = `
       <div class="modal-backdrop" data-modal-cancel></div>
-      <div class="modal modal-wide modal-warn" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <form class="modal-body rh-form" data-rh-form>
+      <div class="modal modal-form modal-rh-form modal-warn" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-body">
           <h2 id="modal-title">${esc(title)}</h2>
-          <div class="rh-form-grid">${fieldsHtml}</div>
-          <div class="modal-actions">
-            <button type="button" class="btn ghost" data-modal-cancel>Annuler</button>
-            <button type="submit" class="btn modal-primary">${esc(confirmLabel)}</button>
-          </div>
-        </form>
+          ${message ? `<p class="modal-msg">${esc(message)}</p>` : ""}
+          <form class="modal-form-grid rh-form-grid" data-rh-form>
+            ${fieldsHtml}
+            <div class="modal-actions modal-actions-inline rh-form-actions">
+              <button type="button" class="btn ghost" data-modal-cancel>Annuler</button>
+              <button type="submit" class="btn btn-primary">${esc(confirmLabel)}</button>
+            </div>
+          </form>
+        </div>
       </div>`;
     const form = modalHost.querySelector("[data-rh-form]");
     modalHost.querySelectorAll("[data-modal-cancel]").forEach((el) => {
@@ -3452,6 +3521,7 @@ function showRhFormModal({ title, fieldsHtml, confirmLabel = "Enregistrer" }) {
       });
       finish(obj);
     });
+    document.addEventListener("keydown", onKey);
     const first = form.querySelector("input, select, textarea");
     if (first) first.focus();
   });
@@ -3461,15 +3531,40 @@ async function openEmployeeEditor(existing) {
   if (!canWrite()) return;
   const isNew = !existing;
   const values = await showRhFormModal({
-    title: isNew ? "Nouvel employé" : "Modifier employé",
+    title: isNew ? "Nouvel employé" : "Modifier l’employé",
+    message: isNew
+      ? "Renseignez l’identité, les dates clés et le type de contrat."
+      : "Mettez à jour la fiche collaborateur puis enregistrez.",
+    confirmLabel: isNew ? "Ajouter l’employé" : "Enregistrer",
     fieldsHtml: `
-      <label>Matricule<input name="matricule" required value="${esc((existing && existing.matricule) || "")}"></label>
-      <label>Nom<input name="lastName" required value="${esc((existing && existing.lastName) || "")}"></label>
-      <label>Prénom<input name="firstName" value="${esc((existing && existing.firstName) || "")}"></label>
-      <label>Date naissance<input type="date" name="birthDate" value="${esc((existing && existing.birthDate) || "")}"></label>
-      <label>Date embauche<input type="date" name="hireDate" value="${esc((existing && existing.hireDate) || "")}"></label>
-      <label>Date sortie<input type="date" name="exitDate" value="${esc((existing && existing.exitDate) || "")}"></label>
-      <label>Contrat<input name="contract" value="${esc((existing && existing.contract) || "")}"></label>
+      <div class="rh-form-section span-2">
+        <h3>Identité</h3>
+      </div>
+      <label class="rh-field">Matricule
+        <input name="matricule" required autocomplete="off" placeholder="ex. 104" value="${esc((existing && existing.matricule) || "")}">
+      </label>
+      <label class="rh-field">Contrat
+        <input name="contract" placeholder="ex. CDI, CDD…" value="${esc((existing && existing.contract) || "")}">
+      </label>
+      <label class="rh-field">Nom
+        <input name="lastName" required autocomplete="family-name" placeholder="Nom de famille" value="${esc((existing && existing.lastName) || "")}">
+      </label>
+      <label class="rh-field">Prénom
+        <input name="firstName" autocomplete="given-name" placeholder="Prénom" value="${esc((existing && existing.firstName) || "")}">
+      </label>
+      <div class="rh-form-section span-2">
+        <h3>Dates</h3>
+      </div>
+      <label class="rh-field">Date de naissance
+        <input type="date" name="birthDate" value="${esc((existing && existing.birthDate) || "")}">
+      </label>
+      <label class="rh-field">Date d’embauche
+        <input type="date" name="hireDate" value="${esc((existing && existing.hireDate) || "")}">
+      </label>
+      <label class="rh-field span-2">Date de sortie
+        <input type="date" name="exitDate" value="${esc((existing && existing.exitDate) || "")}">
+        <span class="rh-field-hint">Laisser vide si le collaborateur est toujours en poste.</span>
+      </label>
     `,
   });
   if (!values) return;
@@ -3497,13 +3592,34 @@ async function openCddEditor(existing) {
   if (!canWrite()) return;
   const isNew = !existing;
   const values = await showRhFormModal({
-    title: isNew ? "Nouveau contrat CDD" : "Modifier contrat CDD",
+    title: isNew ? "Nouveau contrat CDD" : "Modifier le contrat CDD",
+    message: isNew
+      ? "Saisissez le collaborateur, la catégorie et les dates du contrat."
+      : "Ajustez les informations du CDD puis enregistrez.",
+    confirmLabel: isNew ? "Ajouter le CDD" : "Enregistrer",
     fieldsHtml: `
-      <label>N°<input name="number" type="number" min="1" value="${esc((existing && existing.number) || "")}"></label>
-      <label>Nom<input name="name" required value="${esc((existing && existing.name) || "")}"></label>
-      <label>Date de début<input type="date" name="startDate" value="${esc((existing && existing.startDate) || "")}"></label>
-      <label>Date de fin<input type="date" name="endDate" required value="${esc((existing && existing.endDate) || "")}"></label>
-      <label>Catégorie<input name="category" value="${esc((existing && existing.category) || "")}"></label>
+      <div class="rh-form-section span-2">
+        <h3>Contrat</h3>
+      </div>
+      <label class="rh-field">N°
+        <input name="number" type="number" min="1" placeholder="ex. 12" value="${esc((existing && existing.number) || "")}">
+      </label>
+      <label class="rh-field">Catégorie
+        <input name="category" placeholder="ex. 5, AM3…" value="${esc((existing && existing.category) || "")}">
+      </label>
+      <label class="rh-field span-2">Nom
+        <input name="name" required autocomplete="name" placeholder="Nom complet" value="${esc((existing && existing.name) || "")}">
+      </label>
+      <div class="rh-form-section span-2">
+        <h3>Période</h3>
+      </div>
+      <label class="rh-field">Date de début
+        <input type="date" name="startDate" value="${esc((existing && existing.startDate) || "")}">
+      </label>
+      <label class="rh-field">Date de fin
+        <input type="date" name="endDate" required value="${esc((existing && existing.endDate) || "")}">
+      </label>
+      <p class="rh-field-hint span-2">Alerte automatique 1 mois avant la date de fin.</p>
     `,
   });
   if (!values) return;

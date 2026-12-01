@@ -2726,43 +2726,62 @@ input.cell.text { width: 150px; text-align: center; }
 }
 
 /* —— Module RH (aligned with Production) —— */
+.panel-head .rh-filter-months {
+  margin: 0;
+  flex: 0 1 auto;
+  max-width: 100%;
+}
 .rh-table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
+  min-width: 720px;
+  table-layout: auto;
 }
 .rh-table th,
-.rh-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
+.rh-table td,
+.rh-table th.day,
+.rh-table td.day,
+.rh-table td.num,
+.rh-table td.calc,
+.rh-table td.rh-cell-warn,
+.rh-table td.rh-cell-danger,
+.rh-table td.rh-cell-quiet {
+  text-align: center !important;
   vertical-align: middle;
 }
-.rh-table th {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  font-weight: 700;
-  background: transparent;
+.rh-table th.text,
+.rh-table td.text {
+  text-align: left !important;
 }
-.rh-row-alert td {
-  background: var(--orange-soft);
+.rh-table td.rh-cell-warn {
+  background: rgba(245, 158, 11, 0.08) !important;
+}
+.rh-table td.rh-cell-danger {
+  background: rgba(239, 68, 68, 0.08) !important;
+}
+.rh-table td.rh-cell-quiet {
+  background: var(--calc) !important;
+}
+.rh-table tbody tr:hover td {
+  filter: brightness(0.985);
 }
 .rh-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
-  padding: 0 10px;
-  border-radius: 999px;
+  justify-content: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 8px;
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
 }
 .rh-chip-ok { background: var(--green-soft); color: var(--green); }
-.rh-chip-warn { background: var(--orange-soft); color: var(--orange); }
-.rh-chip-danger { background: var(--red-soft); color: var(--red); }
+.rh-chip-warn { background: transparent; color: var(--orange); }
+.rh-chip-danger { background: transparent; color: var(--red); }
 .rh-chip-muted { background: rgba(100, 116, 139, 0.14); color: #475569; }
+.rh-actions {
+  text-align: center;
+}
 .rh-recap {
   margin-top: 14px;
   padding-top: 12px;
@@ -2780,35 +2799,91 @@ input.cell.text { width: 150px; text-align: center; }
 }
 .rh-muted { color: var(--muted); }
 .rh-actions { white-space: nowrap; }
+.modal.modal-rh-form {
+  width: min(560px, calc(100vw - 28px));
+}
+.modal.modal-rh-form .modal-msg {
+  margin-bottom: 2px;
+}
 .rh-form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 14px 0 18px;
+  gap: 12px 14px;
+  margin-top: 14px;
+  align-items: start;
 }
-.rh-form-grid label {
+.rh-form-grid .span-2 {
+  grid-column: 1 / -1;
+}
+.rh-form-section {
+  margin: 4px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.rh-form-section:first-child {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+.rh-form-section h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rh-field {
   display: grid;
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
   color: var(--muted);
+  min-width: 0;
 }
-.rh-form-grid input {
-  height: 38px;
+.rh-field input,
+.rh-field select {
+  width: 100%;
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 0 12px;
+  padding: 11px 12px;
   font: inherit;
-  color: inherit;
-  background: var(--card);
+  font-weight: 600;
+  color: var(--ink);
+  background: #fff;
+  box-sizing: border-box;
 }
-html.theme-dark .rh-form-grid input {
+.rh-field input:focus,
+.rh-field select:focus {
+  outline: none;
+  border-color: #9fd5cb;
+  box-shadow: 0 0 0 3px rgba(22, 143, 125, 0.12);
+}
+.rh-field-hint {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.rh-form-actions {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding-top: 4px;
+}
+html.theme-dark .rh-field input,
+html.theme-dark .rh-field select {
   background: rgba(15, 23, 42, 0.7);
   border-color: rgba(148, 163, 184, 0.22);
   color: #e2e8f0;
 }
-@media (max-width: 720px) {
+html.theme-dark .rh-form-section {
+  border-top-color: rgba(148, 163, 184, 0.18);
+}
+@media (max-width: 640px) {
   .rh-form-grid { grid-template-columns: 1fr; }
+  .rh-form-grid .span-2 { grid-column: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
