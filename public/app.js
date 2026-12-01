@@ -62,15 +62,19 @@ const RH_NAV = [
   {
     label: "Ressources humaines",
     items: [
+      { id: "rh-board", label: "Tableau de bord", icon: "board" },
       { id: "employees", label: "Employés", icon: "people" },
-      { id: "rh-board", label: "Tableau De Bord RH", icon: "board" },
+      { id: "retirement", label: "Ancienneté / Retraite", icon: "alert", badgeKey: "retirement" },
+      { id: "cdd", label: "Contrats CDD", icon: "note", badgeKey: "cdd" },
     ],
   },
 ];
 
 const RH_PAGE_TITLES = {
+  "rh-board": "Tableau de bord RH",
   employees: "Employés",
-  "rh-board": "Tableau De Bord RH",
+  retirement: "Ancienneté / Retraite",
+  cdd: "Contrats CDD",
 };
 
 const NAV = [
@@ -174,7 +178,7 @@ function parseHashRoute() {
   const head = parts[0] || "";
   if (!head || head === "login") return { module: "", page: "" };
   if (head === "hub") return { module: "hub", page: "" };
-  if (head === "rh") return { module: "rh", page: isRhPage(parts[1]) ? parts[1] : "employees" };
+  if (head === "rh") return { module: "rh", page: isRhPage(parts[1]) ? parts[1] : "rh-board" };
   if (head === "production") {
     const page = parts[1] || "board";
     return { module: "production", page: isAppPage(page) ? page : "board" };
@@ -206,7 +210,7 @@ function syncRouteToUrl() {
   }
   let want = "#/hub";
   if (state.module === "production") want = "#/production/" + (state.page || "board");
-  else if (state.module === "rh") want = "#/rh/" + (state.rhPage || "employees");
+  else if (state.module === "rh") want = "#/rh/" + (state.rhPage || "rh-board");
   else want = "#/hub";
   if (location.hash !== want) history.replaceState(null, "", location.pathname + want);
 }
@@ -241,7 +245,7 @@ function enterModule(moduleId) {
   }
   if (moduleId === "rh") {
     state.module = "rh";
-    state.rhPage = "employees";
+    state.rhPage = "rh-board";
     state.userMenuOpen = false;
   }
 }
@@ -459,9 +463,13 @@ const state = {
   month: 11,
   module: "hub",
   page: "board",
-  rhPage: "employees",
+  rhPage: "rh-board",
   port: "attPort",
   search: "",
+  rhSearch: "",
+  rhFilter: "all",
+  rhData: null,
+  rhLoading: false,
   data: null,
   view: null,
   userMenuOpen: false,
@@ -944,10 +952,61 @@ function hubPage() {
     </div>`;
 }
 
+function rhViews() {
+  if (!window.SenRh) return null;
+  return window.SenRh.buildViews(state.rhData || window.SenRh.emptyRh());
+}
+
+function rhBadges() {
+  const views = rhViews();
+  if (!views) return { retirement: 0, cdd: 0, total: 0 };
+  return {
+    retirement: views.summary.retirementAlerts,
+    cdd: views.summary.cddAlerts,
+    total: views.summary.retirementAlerts + views.summary.cddAlerts,
+  };
+}
+
+function rhStatusChip(level, label) {
+  const tone =
+    level === "reached" || level === "expired"
+      ? "danger"
+      : level === "warn"
+        ? "warn"
+        : level === "missing" || level === "exited"
+          ? "muted"
+          : "ok";
+  return `<span class="rh-chip rh-chip-${tone}">${esc(label)}</span>`;
+}
+
+function rhToolbar({ title, subtitle, actionsHtml = "", showFilters = false }) {
+  return `
+    <div class="panel-head rh-panel-head">
+      <div>
+        <h2>${esc(title)}</h2>
+        ${subtitle ? `<p class="rh-sub">${esc(subtitle)}</p>` : ""}
+      </div>
+      <div class="panel-head-actions">
+        ${showFilters ? `
+          <label class="rh-search">
+            <span class="sr-only">Rechercher</span>
+            <input type="search" name="rhSearch" value="${esc(state.rhSearch || "")}" placeholder="Rechercher…" data-rh-search>
+          </label>
+          <select data-rh-filter aria-label="Filtre alertes">
+            <option value="all" ${state.rhFilter === "all" ? "selected" : ""}>Tous</option>
+            <option value="alerts" ${state.rhFilter === "alerts" ? "selected" : ""}>Alertes seulement</option>
+          </select>
+        ` : ""}
+        ${actionsHtml}
+      </div>
+    </div>`;
+}
+
 function rhShell() {
   const theme = state.darkMode ? "theme-dark" : "";
   const collapsed = state.sidebarCollapsed ? "is-collapsed" : "";
   const title = RH_PAGE_TITLES[state.rhPage] || "RH";
+  const badges = rhBadges();
   return `
     <div class="app-shell ${theme} ${collapsed}">
       <aside class="sidebar ${collapsed}" aria-label="Navigation RH">
@@ -977,6 +1036,7 @@ function rhShell() {
                 <button class="nav-item ${item.id === state.rhPage ? "active" : ""}" data-act="rh-page" data-page="${item.id}" title="${esc(item.label)}">
                   ${ICONS[item.icon] || ""}
                   <span class="label">${esc(item.label)}</span>
+                  ${item.badgeKey && badges[item.badgeKey] ? `<span class="badge">${esc(badges[item.badgeKey])}</span>` : ""}
                 </button>`).join("")}
             </div>`).join("")}
         </nav>
@@ -1005,6 +1065,10 @@ function rhShell() {
             </div>
             <div class="topbar-actions">
               <div class="topbar-cluster topbar-icons">
+                <button class="icon-btn notif-btn" type="button" data-act="rh-show-alerts" title="Alertes RH">
+                  ${ICONS.bell}
+                  ${badges.total ? `<span class="notif-badge">${esc(badges.total)}</span>` : ""}
+                </button>
                 <button class="icon-btn" type="button" data-act="go-hub" title="Modules">${ICONS.home}</button>
                 <button class="icon-btn" type="button" data-act="toggle-theme" title="${state.darkMode ? "Mode clair" : "Mode sombre"}">${ICONS.moon}</button>
               </div>
@@ -1018,29 +1082,259 @@ function rhShell() {
     </div>`;
 }
 
+function rhMatchQuery(row, q) {
+  if (!q) return true;
+  const hay = [row.matricule, row.lastName, row.firstName, row.fullName, row.name, row.category, row.contract]
+    .filter(Boolean)
+    .join(" ");
+  return textMatch(hay, q);
+}
+
 function rhContent() {
-  if (state.rhPage === "rh-board") {
+  if (state.rhLoading && !state.rhData) {
+    return `<section class="panel"><div class="empty rh-empty"><strong>Chargement RH…</strong></div></section>`;
+  }
+  if (!state.rhData) {
     return `
       <section class="panel">
-        <div class="panel-head"><div><h2>Tableau de bord RH</h2></div></div>
         <div class="empty rh-empty">
-          <strong>Module RH</strong>
-          <p>Les indicateurs RH (effectifs, absences, contrats) seront branchés ici.</p>
+          <strong>Données RH indisponibles</strong>
+          <p>Impossible de charger le référentiel employés / CDD.</p>
+          <button class="btn btn-primary" type="button" data-act="rh-reload">Réessayer</button>
         </div>
       </section>`;
   }
+
+  if (state.rhPage === "rh-board") return rhBoardPage();
+  if (state.rhPage === "retirement") return rhRetirementPage();
+  if (state.rhPage === "cdd") return rhCddPage();
+  return rhEmployeesPage();
+}
+
+function rhBoardPage() {
+  const views = rhViews();
+  const s = views.summary;
+  const imported = views.meta.importedAt
+    ? new Date(views.meta.importedAt).toLocaleString("fr-FR")
+    : "—";
   return `
     <section class="panel">
-      <div class="panel-head">
-        <div><h2>Employés</h2></div>
-        <div class="panel-head-actions">
-          <button class="btn btn-primary" type="button" data-act="rh-soon" disabled title="Bientôt">Nouvel employé</button>
+      ${rhToolbar({
+        title: "Tableau de bord RH",
+        subtitle: "Alertes retraite (3 mois) et échéances CDD (1 mois) — importé le " + imported,
+        actionsHtml: `<button class="btn" type="button" data-act="rh-reload">${ICONS.refresh}<span>Actualiser</span></button>`,
+      })}
+      <div class="rh-kpi-grid">
+        <article class="rh-kpi"><span>Effectif actif</span><strong>${esc(s.active)}</strong></article>
+        <article class="rh-kpi"><span>Employés suivis</span><strong>${esc(s.employees)}</strong></article>
+        <article class="rh-kpi rh-kpi-warn"><span>Alertes retraite</span><strong>${esc(s.retirementAlerts)}</strong></article>
+        <article class="rh-kpi rh-kpi-danger"><span>Âge 60 ans atteint</span><strong>${esc(s.retirementReached)}</strong></article>
+        <article class="rh-kpi"><span>Contrats CDD</span><strong>${esc(s.cdd)}</strong></article>
+        <article class="rh-kpi rh-kpi-warn"><span>Alertes CDD</span><strong>${esc(s.cddAlerts)}</strong></article>
+      </div>
+      <div class="rh-board-grid">
+        <div class="rh-board-card">
+          <div class="rh-board-card-head">
+            <h3>Retraite à surveiller</h3>
+            <button class="btn ghost" type="button" data-act="rh-page" data-page="retirement">Voir tout</button>
+          </div>
+          ${views.retirementAlerts.length ? `
+            <div class="table-wrap">
+              <table class="rh-table">
+                <thead><tr><th>Matricule</th><th>Nom</th><th>Âge</th><th>Retraite</th><th>Statut</th></tr></thead>
+                <tbody>
+                  ${views.retirementAlerts.slice(0, 8).map((e) => `
+                    <tr>
+                      <td>${esc(e.matricule)}</td>
+                      <td>${esc(e.fullName)}</td>
+                      <td>${e.age != null ? esc(e.age) : "—"}</td>
+                      <td>${esc(window.SenRh.formatFrDate(e.retirementDate))}</td>
+                      <td>${rhStatusChip(e.alertLevel, e.alertLabel)}</td>
+                    </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>` : `<p class="rh-empty-inline">Aucune alerte retraite pour le moment.</p>`}
+        </div>
+        <div class="rh-board-card">
+          <div class="rh-board-card-head">
+            <h3>Échéances CDD</h3>
+            <button class="btn ghost" type="button" data-act="rh-page" data-page="cdd">Voir tout</button>
+          </div>
+          ${views.cddAlerts.length ? `
+            <div class="table-wrap">
+              <table class="rh-table">
+                <thead><tr><th>Nom</th><th>Fin</th><th>Jours</th><th>Statut</th></tr></thead>
+                <tbody>
+                  ${views.cddAlerts.slice(0, 8).map((c) => `
+                    <tr>
+                      <td>${esc(c.name)}</td>
+                      <td>${esc(c.endDateFr)}</td>
+                      <td>${c.daysLeft != null ? esc(c.daysLeft) : "—"}</td>
+                      <td>${rhStatusChip(c.alertLevel, c.alertLabel)}</td>
+                    </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>` : `<p class="rh-empty-inline">Aucune alerte CDD pour le moment.</p>`}
+          ${views.cddRecap.length ? `
+            <div class="rh-recap">
+              <h4>Récapitulatif des échéances</h4>
+              <ul>
+                ${views.cddRecap.map((r) => `
+                  <li>
+                    <strong>${esc(window.SenRh.formatFrDate(r.endDate))}</strong>
+                    — ${esc(r.count)} personne(s)
+                    ${r.categories ? `<span class="rh-muted">(${esc(r.categories)})</span>` : ""}
+                  </li>`).join("")}
+              </ul>
+            </div>` : ""}
         </div>
       </div>
-      <div class="empty rh-empty">
-        <strong>Gestion des employés</strong>
-        <p>Le référentiel du personnel sera disponible dans ce module. Revenez aux modules pour ouvrir Production.</p>
-        <button class="btn" type="button" data-act="go-hub">Retour aux modules</button>
+    </section>`;
+}
+
+function rhEmployeesPage() {
+  const views = rhViews();
+  const q = String(state.rhSearch || "").trim().toLowerCase();
+  const rows = views.employees.filter((e) => rhMatchQuery(e, q));
+  return `
+    <section class="panel">
+      ${rhToolbar({
+        title: "Employés",
+        subtitle: rows.length + " fiche(s) — source ancienneté / retraite",
+        showFilters: false,
+        actionsHtml: `
+          <label class="rh-search">
+            <span class="sr-only">Rechercher</span>
+            <input type="search" value="${esc(state.rhSearch || "")}" placeholder="Matricule, nom…" data-rh-search>
+          </label>
+          ${canWrite() ? `<button class="btn btn-primary" type="button" data-act="rh-emp-new">Nouvel employé</button>` : ""}
+        `,
+      })}
+      <div class="table-wrap">
+        <table class="rh-table">
+          <thead>
+            <tr>
+              <th>Matricule</th>
+              <th>Nom</th>
+              <th>Prénom</th>
+              <th>Naissance</th>
+              <th>Embauche</th>
+              <th>Sortie</th>
+              <th>Contrat</th>
+              <th>Statut</th>
+              ${canWrite() ? "<th></th>" : ""}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map((e) => `
+              <tr>
+                <td>${esc(e.matricule)}</td>
+                <td>${esc(e.lastName)}</td>
+                <td>${esc(e.firstName)}</td>
+                <td>${esc(window.SenRh.formatFrDate(e.birthDate))}</td>
+                <td>${esc(window.SenRh.formatFrDate(e.hireDate))}</td>
+                <td>${esc(window.SenRh.formatFrDate(e.exitDate))}</td>
+                <td>${esc(e.contract || "—")}</td>
+                <td>${rhStatusChip(e.exitDate ? "exited" : "ok", e.exitDate ? "Sorti" : "Actif")}</td>
+                ${canWrite() ? `<td class="rh-actions"><button class="btn ghost" type="button" data-act="rh-emp-edit" data-id="${esc(e.id)}">Modifier</button></td>` : ""}
+              </tr>`).join("") : `<tr><td colspan="${canWrite() ? 9 : 8}">Aucun employé</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function rhRetirementPage() {
+  const views = rhViews();
+  const q = String(state.rhSearch || "").trim().toLowerCase();
+  let rows = views.employees.filter((e) => rhMatchQuery(e, q));
+  if (state.rhFilter === "alerts") {
+    rows = rows.filter((e) => e.alertLevel === "warn" || e.alertLevel === "reached");
+  }
+  return `
+    <section class="panel">
+      ${rhToolbar({
+        title: "Ancienneté / Retraite",
+        subtitle: "Retraite estimée à 60 ans — alerte 3 mois avant",
+        showFilters: true,
+      })}
+      <div class="rh-rule-banner">Alerte automatique dès 3 mois avant le 60ᵉ anniversaire. Les calculs sont recalculés à la date du jour.</div>
+      <div class="table-wrap">
+        <table class="rh-table">
+          <thead>
+            <tr>
+              <th>Matricule</th>
+              <th>Nom</th>
+              <th>Ancienneté</th>
+              <th>Âge</th>
+              <th>Retraite estimée</th>
+              <th>Date alerte</th>
+              <th>Alerte</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map((e) => `
+              <tr class="${e.alertLevel === "warn" || e.alertLevel === "reached" ? "rh-row-alert" : ""}">
+                <td>${esc(e.matricule)}</td>
+                <td>${esc(e.fullName)}</td>
+                <td>${esc((e.seniority && e.seniority.label) || "—")}</td>
+                <td>${e.age != null ? esc(e.age) : "—"}</td>
+                <td>${esc(window.SenRh.formatFrDate(e.retirementDate))}</td>
+                <td>${esc(window.SenRh.formatFrDate(e.alertDate))}</td>
+                <td>${rhStatusChip(e.alertLevel, e.alertLabel)}</td>
+              </tr>`).join("") : `<tr><td colspan="7">Aucune ligne</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function rhCddPage() {
+  const views = rhViews();
+  const q = String(state.rhSearch || "").trim().toLowerCase();
+  let rows = views.cddContracts.filter((c) => rhMatchQuery(c, q));
+  if (state.rhFilter === "alerts") {
+    rows = rows.filter((c) => c.alertLevel === "warn" || c.alertLevel === "expired");
+  }
+  return `
+    <section class="panel">
+      ${rhToolbar({
+        title: "Contrats CDD",
+        subtitle: "Renouvellement à prévoir 1 mois avant la date de fin",
+        showFilters: true,
+        actionsHtml: canWrite()
+          ? `<button class="btn btn-primary" type="button" data-act="rh-cdd-new">Nouveau CDD</button>`
+          : "",
+      })}
+      <div class="rh-rule-banner">Alerte automatique à partir de 30 jours avant l’échéance du contrat.</div>
+      <div class="table-wrap">
+        <table class="rh-table">
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>Nom</th>
+              <th>Début</th>
+              <th>Fin</th>
+              <th>Catégorie</th>
+              <th>Jours restants</th>
+              <th>Suivi / Alerte</th>
+              ${canWrite() ? "<th></th>" : ""}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map((c) => `
+              <tr class="${c.alertLevel === "warn" || c.alertLevel === "expired" ? "rh-row-alert" : ""}">
+                <td>${esc(c.number)}</td>
+                <td>${esc(c.name)}</td>
+                <td>${esc(c.startDateFr)}</td>
+                <td>${esc(c.endDateFr)}</td>
+                <td>${esc(c.category || "—")}</td>
+                <td>${c.daysLeft != null ? esc(c.daysLeft) : "—"}</td>
+                <td>${rhStatusChip(c.alertLevel, c.alertLabel)}</td>
+                ${canWrite() ? `<td class="rh-actions"><button class="btn ghost" type="button" data-act="rh-cdd-edit" data-id="${esc(c.id)}">Modifier</button></td>` : ""}
+              </tr>`).join("") : `<tr><td colspan="${canWrite() ? 8 : 7}">Aucun contrat CDD</td></tr>`}
+          </tbody>
+        </table>
       </div>
     </section>`;
 }
@@ -2448,6 +2742,11 @@ app.addEventListener("input", (event) => {
       render({ focusSearch: true, caret });
     }, 140);
   }
+  if (input.hasAttribute("data-rh-search")) {
+    state.rhSearch = input.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => render(), 140);
+  }
 });
 
 app.addEventListener("keydown", (event) => {
@@ -2512,13 +2811,74 @@ app.addEventListener("click", async (event) => {
         return;
       }
     }
+    if (moduleId === "rh") {
+      render();
+      try {
+        await loadRhData();
+      } catch (error) {
+        showToast(error.message || "Chargement RH impossible", "danger");
+      }
+      render();
+      return;
+    }
     render();
     return;
   }
   if (act === "rh-page") {
-    state.rhPage = button.dataset.page || "employees";
+    state.rhPage = button.dataset.page || "rh-board";
+    state.rhSearch = "";
+    state.rhFilter = "all";
     state.userMenuOpen = false;
     render();
+    return;
+  }
+  if (act === "rh-reload") {
+    try {
+      await loadRhData({ force: true });
+      showToast("Données RH actualisées", "success");
+    } catch (error) {
+      showToast(error.message || "Chargement RH impossible", "danger");
+    }
+    render();
+    return;
+  }
+  if (act === "rh-show-alerts") {
+    const views = rhViews();
+    const lines = [];
+    if (views) {
+      if (views.summary.retirementAlerts) {
+        lines.push(views.summary.retirementAlerts + " alerte(s) retraite");
+      }
+      if (views.summary.cddAlerts) {
+        lines.push(views.summary.cddAlerts + " alerte(s) CDD");
+      }
+    }
+    await showAlertModal({
+      title: "Alertes RH",
+      message: lines.length ? lines.join(" · ") : "Aucune alerte RH pour le moment.",
+      detail: lines.length
+        ? "Retraite : 3 mois avant 60 ans. CDD : 1 mois avant échéance."
+        : "Les règles d’alerte restent actives et se recalculent chaque jour.",
+      tone: lines.length ? "warn" : "success",
+    });
+    return;
+  }
+  if (act === "rh-emp-new") {
+    await openEmployeeEditor(null);
+    return;
+  }
+  if (act === "rh-emp-edit") {
+    const emp = (state.rhData.employees || []).find((e) => e.id === button.dataset.id);
+    await openEmployeeEditor(emp || null);
+    return;
+  }
+  if (act === "rh-cdd-new") {
+    await openCddEditor(null);
+    return;
+  }
+  if (act === "rh-cdd-edit") {
+    const row = (state.rhData.cddContracts || []).find((e) => e.id === button.dataset.id);
+    await openCddEditor(row || null);
     return;
   }
   if (act === "show-notifs") {
@@ -2778,6 +3138,11 @@ app.addEventListener("click", async (event) => {
 
 app.addEventListener("change", async (event) => {
   const input = event.target;
+  if (input.hasAttribute("data-rh-filter")) {
+    state.rhFilter = input.value === "alerts" ? "alerts" : "all";
+    render();
+    return;
+  }
   if (input.hasAttribute("data-act-year")) {
     state.year = Number(input.value);
     state.month = 1;
@@ -2924,6 +3289,145 @@ async function loadAppData() {
   else state.month = 1;
 }
 
+async function loadRhData({ force = false } = {}) {
+  if (state.rhData && !force) return state.rhData;
+  state.rhLoading = true;
+  try {
+    const res = await api("/api/rh");
+    if (res.status === 401) {
+      setSession("", null);
+      throw new Error("Session expirée");
+    }
+    if (!res.ok) throw new Error("Chargement RH impossible");
+    const raw = await res.json();
+    state.rhData = window.SenRh ? window.SenRh.normalizeRh(raw) : raw;
+    return state.rhData;
+  } finally {
+    state.rhLoading = false;
+  }
+}
+
+async function saveRhData(next, toastMsg) {
+  const payload = window.SenRh.normalizeRh(next);
+  const res = await api("/api/rh", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || "Enregistrement RH impossible");
+  state.rhData = payload;
+  if (toastMsg) showToast(toastMsg, "success");
+  return body;
+}
+
+function showRhFormModal({ title, fieldsHtml, confirmLabel = "Enregistrer" }) {
+  return new Promise((resolve) => {
+    const finish = (value) => {
+      closeModal();
+      resolve(value);
+    };
+    modalHost.className = "is-open";
+    modalHost.innerHTML = `
+      <div class="modal-backdrop" data-modal-cancel></div>
+      <div class="modal modal-wide modal-warn" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <form class="modal-body rh-form" data-rh-form>
+          <h2 id="modal-title">${esc(title)}</h2>
+          <div class="rh-form-grid">${fieldsHtml}</div>
+          <div class="modal-actions">
+            <button type="button" class="btn ghost" data-modal-cancel>Annuler</button>
+            <button type="submit" class="btn modal-primary">${esc(confirmLabel)}</button>
+          </div>
+        </form>
+      </div>`;
+    const form = modalHost.querySelector("[data-rh-form]");
+    modalHost.querySelectorAll("[data-modal-cancel]").forEach((el) => {
+      el.addEventListener("click", () => finish(null));
+    });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const obj = {};
+      data.forEach((v, k) => {
+        obj[k] = String(v || "").trim();
+      });
+      finish(obj);
+    });
+    const first = form.querySelector("input, select, textarea");
+    if (first) first.focus();
+  });
+}
+
+async function openEmployeeEditor(existing) {
+  if (!canWrite()) return;
+  const isNew = !existing;
+  const values = await showRhFormModal({
+    title: isNew ? "Nouvel employé" : "Modifier employé",
+    fieldsHtml: `
+      <label>Matricule<input name="matricule" required value="${esc((existing && existing.matricule) || "")}"></label>
+      <label>Nom<input name="lastName" required value="${esc((existing && existing.lastName) || "")}"></label>
+      <label>Prénom<input name="firstName" value="${esc((existing && existing.firstName) || "")}"></label>
+      <label>Date naissance<input type="date" name="birthDate" value="${esc((existing && existing.birthDate) || "")}"></label>
+      <label>Date embauche<input type="date" name="hireDate" value="${esc((existing && existing.hireDate) || "")}"></label>
+      <label>Date sortie<input type="date" name="exitDate" value="${esc((existing && existing.exitDate) || "")}"></label>
+      <label>Contrat<input name="contract" value="${esc((existing && existing.contract) || "")}"></label>
+    `,
+  });
+  if (!values) return;
+  const next = window.SenRh.normalizeRh(state.rhData);
+  const row = window.SenRh.normalizeEmployee({
+    id: (existing && existing.id) || ("emp-" + (values.matricule || Date.now())),
+    ...values,
+    birthDate: values.birthDate || null,
+    hireDate: values.hireDate || null,
+    exitDate: values.exitDate || null,
+  });
+  if (isNew) next.employees.push(row);
+  else {
+    next.employees = next.employees.map((e) => (e.id === existing.id ? row : e));
+  }
+  try {
+    await saveRhData(next, isNew ? "Employé ajouté" : "Employé mis à jour");
+    render();
+  } catch (error) {
+    showToast(error.message || "Échec enregistrement", "danger");
+  }
+}
+
+async function openCddEditor(existing) {
+  if (!canWrite()) return;
+  const isNew = !existing;
+  const values = await showRhFormModal({
+    title: isNew ? "Nouveau contrat CDD" : "Modifier contrat CDD",
+    fieldsHtml: `
+      <label>N°<input name="number" type="number" min="1" value="${esc((existing && existing.number) || "")}"></label>
+      <label>Nom<input name="name" required value="${esc((existing && existing.name) || "")}"></label>
+      <label>Date de début<input type="date" name="startDate" value="${esc((existing && existing.startDate) || "")}"></label>
+      <label>Date de fin<input type="date" name="endDate" required value="${esc((existing && existing.endDate) || "")}"></label>
+      <label>Catégorie<input name="category" value="${esc((existing && existing.category) || "")}"></label>
+    `,
+  });
+  if (!values) return;
+  const next = window.SenRh.normalizeRh(state.rhData);
+  const row = window.SenRh.normalizeCdd({
+    id: (existing && existing.id) || ("cdd-" + (values.number || Date.now())),
+    ...values,
+    number: Number(values.number) || (existing && existing.number) || next.cddContracts.length + 1,
+    startDate: values.startDate || null,
+    endDate: values.endDate || null,
+  });
+  if (isNew) next.cddContracts.push(row);
+  else {
+    next.cddContracts = next.cddContracts.map((e) => (e.id === existing.id ? row : e));
+  }
+  try {
+    await saveRhData(next, isNew ? "CDD ajouté" : "CDD mis à jour");
+    render();
+  } catch (error) {
+    showToast(error.message || "Échec enregistrement", "danger");
+  }
+}
+
 async function onHashRoute() {
   if (!state.user) return;
   const route = parseHashRoute();
@@ -2935,11 +3439,15 @@ async function onHashRoute() {
     return;
   }
   if (nextModule === "rh") {
-    const nextPage = route.page || "employees";
-    if (state.module === "rh" && state.rhPage === nextPage) return;
+    const nextPage = route.page || "rh-board";
+    if (state.module === "rh" && state.rhPage === nextPage && state.rhData) return;
     state.module = "rh";
     state.rhPage = nextPage;
     state.userMenuOpen = false;
+    render();
+    try {
+      await loadRhData();
+    } catch (_) {}
     render();
     return;
   }
@@ -2999,6 +3507,13 @@ async function boot() {
       }
       if (state.module === "production" && state.page === "users" && !isAdmin()) state.page = "board";
       if (state.module === "production" && !state.data) state.module = "hub";
+      if (state.module === "rh") {
+        try {
+          await loadRhData();
+        } catch (_) {
+          state.rhData = null;
+        }
+      }
       render();
       if (state.module === "production" && state.page === "audit") await loadAuditLog().then(() => render());
       if (state.module === "production" && state.page === "users" && isAdmin()) {

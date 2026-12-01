@@ -7,6 +7,9 @@ const {
   readProduction,
   writeProduction,
   readSeed,
+  readRh,
+  writeRh,
+  isValidRh,
   dbPath,
   listAudit,
   getAuditDetail,
@@ -257,6 +260,31 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const result = await writeProduction(parsed, "save");
+      sendJson(res, 200, result);
+      return;
+    }
+    if (req.method === "GET" && url.pathname === "/api/rh") {
+      const session = await requireUser(req, res);
+      if (!session) return;
+      sendJson(res, 200, await readRh());
+      return;
+    }
+    if (req.method === "POST" && url.pathname === "/api/rh") {
+      const session = await requireWriter(req, res);
+      if (!session) return;
+      const raw = await readBody(req);
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        sendJson(res, 400, { error: "JSON invalide" });
+        return;
+      }
+      if (!isValidRh(parsed)) {
+        sendJson(res, 400, { error: "Données RH invalides" });
+        return;
+      }
+      const result = await writeRh(parsed, "rh-save");
       sendJson(res, 200, result);
       return;
     }

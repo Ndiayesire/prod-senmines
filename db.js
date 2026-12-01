@@ -7,6 +7,7 @@ const dataDir = path.join(root, "data");
 const dbPath = path.join(dataDir, "production.sqlite");
 const jsonPath = path.join(dataDir, "production.json");
 const seedPath = path.join(dataDir, "seed.json");
+const rhPath = path.join(dataDir, "rh.json");
 const AUDIT_KEEP = 200;
 
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
@@ -189,6 +190,59 @@ async function readSeed() {
   }
   if (!seed) throw new Error("Seed introuvable");
   return seed;
+}
+
+function defaultRh() {
+  return {
+    meta: {
+      title: "Ressources humaines Senegal Mines",
+      importedAt: null,
+      sources: [],
+      retirementAge: 60,
+      retirementAlertMonths: 3,
+      cddAlertDays: 30,
+    },
+    employees: [],
+    cddContracts: [],
+  };
+}
+
+function isValidRh(data) {
+  return (
+    data &&
+    typeof data === "object" &&
+    Array.isArray(data.employees) &&
+    Array.isArray(data.cddContracts)
+  );
+}
+
+async function readRh() {
+  let data = await getStore("rh");
+  if (!data) {
+    if (fs.existsSync(rhPath)) {
+      data = JSON.parse(fs.readFileSync(rhPath, "utf8"));
+      if (!isValidRh(data)) data = defaultRh();
+      await setStore("rh", data, "rh-seed");
+    } else {
+      data = defaultRh();
+      await setStore("rh", data, "rh-seed");
+    }
+  }
+  if (!isValidRh(data)) return defaultRh();
+  return data;
+}
+
+async function writeRh(data, source = "rh-save") {
+  if (!isValidRh(data)) throw new Error("Données RH invalides");
+  const payload = {
+    meta: Object.assign({}, defaultRh().meta, data.meta || {}),
+    employees: data.employees,
+    cddContracts: data.cddContracts,
+  };
+  try {
+    fs.writeFileSync(rhPath, JSON.stringify(payload, null, 2));
+  } catch (_) {}
+  return setStore("rh", payload, source);
 }
 
 async function listAudit(limit = 100) {
@@ -439,6 +493,9 @@ module.exports = {
   readProduction,
   writeProduction,
   readSeed,
+  readRh,
+  writeRh,
+  isValidRh,
   listAudit,
   getAudit,
   getAuditDetail,
