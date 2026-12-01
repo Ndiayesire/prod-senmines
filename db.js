@@ -1,6 +1,5 @@
 const fs = require("fs");
 const path = require("path");
-const Database = require("better-sqlite3");
 const { isSupabase, sb, supabaseUrl } = require("./supabase-client");
 
 const root = __dirname;
@@ -14,6 +13,7 @@ if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
 let sqlite = null;
 if (!isSupabase()) {
+  const Database = require("better-sqlite3");
   sqlite = new Database(dbPath);
   sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("synchronous = NORMAL");

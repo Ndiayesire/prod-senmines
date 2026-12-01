@@ -17,7 +17,7 @@ const auth = require("./auth");
 
 const root = __dirname;
 const pub = path.join(root, "public");
-const port = 4173;
+const port = Number(process.env.PORT) || 4173;
 
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -287,9 +287,9 @@ const server = http.createServer(async (req, res) => {
 async function start() {
   await readyDb();
   await auth.ready();
-  server.listen(port, () => {
+  server.listen(port, "0.0.0.0", () => {
     const info = dbInfo();
-    console.log("Sen Mines Production sur http://localhost:" + port);
+    console.log("Sen Mines Production sur http://0.0.0.0:" + port);
     if (info.engine === "supabase") console.log("Base: Supabase", info.url);
     else console.log("SQLite:", dbPath);
     console.log("Login défaut: admin / senmines");
