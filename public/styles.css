@@ -1054,11 +1054,17 @@ html.theme-dark .rh-empty strong { color: var(--ink); }
   border-radius: 10px;
   text-align: center;
 }
+.sidebar.is-collapsed .nav-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
 .sidebar.is-collapsed .nav-item.active::after {
   display: none;
 }
 .sidebar.is-collapsed .nav-item.active {
   background: rgba(20, 184, 166, 0.22);
+}
+.sidebar.is-collapsed .nav-item.active:hover {
+  background: rgba(20, 184, 166, 0.3);
 }
 .sidebar.is-collapsed .user-menu-wrap {
   padding-left: 8px;
@@ -1106,46 +1112,48 @@ html.theme-dark .rh-empty strong { color: var(--ink); }
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgba(148, 177, 170, 0.72);
-  padding: 0 16px 2px;
+  padding: 0 22px 2px;
   font-weight: 700;
 }
 .nav-item {
   position: relative;
-  width: 100%;
+  width: auto;
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
   border: 0;
   background: transparent;
-  color: rgba(210, 228, 223, 0.78);
-  border-radius: 0;
-  padding: 5px 16px;
+  color: rgba(210, 228, 223, 0.82);
+  border-radius: 10px;
+  padding: 10px 12px;
   text-align: left;
-  margin: 0;
-  transition: background 0.16s ease, color 0.16s ease;
+  margin: 0 10px;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 .nav-item:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
 .nav-item.active {
-  background: transparent;
+  background: rgba(20, 184, 166, 0.14);
   color: #fff;
   font-weight: 700;
 }
 .nav-item.active::after {
   content: "";
   position: absolute;
-  top: 5px;
-  bottom: 5px;
-  right: 0;
+  top: 0;
+  bottom: 0;
+  right: -10px;
   width: 3px;
   border-radius: 999px 0 0 999px;
   background: var(--sidebar-active-2);
-  box-shadow: 0 0 12px rgba(45, 212, 191, 0.45);
+  box-shadow: 0 0 10px rgba(45, 212, 191, 0.35);
 }
-.nav-item.active:hover { background: transparent; }
+.nav-item.active:hover {
+  background: rgba(20, 184, 166, 0.2);
+}
 .nav-item .ico {
   width: 16px;
   height: 16px;
