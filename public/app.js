@@ -2114,10 +2114,11 @@ function stockSheet() {
   const inv = dash.rows.filter((row) => textMatch(row.label, q));
   const dk = dash.dakar.filter((row) => textMatch(row.label, q));
   const kl = dash.kaolack.filter((row) => textMatch(row.label, q));
+  // Brut rows follow the STOCK sheet of the workbook: only in the months where it has them.
   const brut = [
-    { label: PRODUCT_NAMES.mine, usine: dash.brut.mine },
-    { label: "Hormite Brut", usine: dash.brut.mal },
-  ].filter((row) => textMatch(row.label, q));
+    { label: PRODUCT_NAMES.mine, usine: dash.brut.mine, show: dash.brut.shownMine },
+    { label: "Hormite Brut", usine: dash.brut.mal, show: dash.brut.shownMal },
+  ].filter((row) => row.show && textMatch(row.label, q));
   return `
     <div class="stock-sheet">
       <div class="stock-top">
@@ -2145,6 +2146,12 @@ function stockSheet() {
                 <td class="calc">${fmt(row.dakar)}</td>
                 <td class="calc">${fmt(row.kaolack)}</td>
               </tr>`).join("")}
+              ${brut.map((row) => `<tr class="brut">
+                <td class="prod">${esc(row.label)}</td>
+                <td class="calc">${fmt(row.usine)}</td>
+                <td class="calc"></td>
+                <td class="calc"></td>
+              </tr>`).join("")}
               <tr class="blank"><td colspan="4"></td></tr>
               <tr class="foot">
                 <td class="prod">Totaux Vrac</td>
@@ -2164,12 +2171,6 @@ function stockSheet() {
                 <td class="calc">${fmt(dash.tot.dakar)}</td>
                 <td class="calc">${fmt(dash.tot.kaolack)}</td>
               </tr>
-              ${brut.map((row) => `<tr class="brut">
-                <td class="prod">${esc(row.label)}</td>
-                <td class="calc">${fmt(row.usine)}</td>
-                <td class="calc"></td>
-                <td class="calc"></td>
-              </tr>`).join("")}
             </tbody>
           </table>
         </section>
@@ -2254,7 +2255,7 @@ function stockPage() {
 }
 
 function tools(extra) {
-  return `<div class="tools">${extra || ""}<button class="primary" data-act="export-xlsx" title="Télécharger le classeur Excel (.xlsm) avec toutes les formules">Exporter Excel</button><button class="primary" data-act="new-year">Nouvelle année</button><button data-act="restore">Recharger l'Excel d'origine</button></div>`;
+  return `<div class="tools">${extra || ""}<button class="primary" data-act="export-xlsx" title="Télécharger le classeur Excel (.xlsm) avec toutes les formules">Exporter Excel</button><button class="primary" data-act="new-year">Nouvelle année</button></div>`;
 }
 
 function kpi(label, value, hint, tone, icon) {
@@ -2699,6 +2700,84 @@ function footRow(label, bag, cols, line) {
   }).join("")}</tr>`;
 }
 
+function niceMax(value) {
+  if (!(value > 0)) return 10;
+  const exp = Math.pow(10, Math.floor(Math.log10(value)));
+  const f = value / exp;
+  const step = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+  return step * exp;
+}
+
+const PORT_CHART_MODES = [
+  { id: "total", label: "Total" },
+  { id: "dakar", label: "Dakar" },
+  { id: "kaolack", label: "Kaolack" },
+];
+
+// Grouped bar chart: port exits ("sorties") per month for every product.
+function portSortiesPanel() {
+  const mode = PORT_CHART_MODES.some((m) => m.id === state.portChart) ? state.portChart : "total";
+  const tones = ["teal", "blue", "orange", "green"];
+  const series = PORTS.map((p, i) => {
+    const values = state.view.months.map((m) => {
+      const bag = (m[p.id] && m[p.id].month) || {};
+      const dk = Number(bag.dkSorties || 0);
+      const kl = Number(bag.klSorties || 0);
+      return mode === "dakar" ? dk : mode === "kaolack" ? kl : dk + kl;
+    });
+    return { id: p.id, label: p.label, tone: tones[i % tones.length], values, total: values.reduce((a, b) => a + b, 0) };
+  });
+  const maxValue = niceMax(Math.max(0, ...series.flatMap((s) => s.values)));
+  const W = 960;
+  const H = 320;
+  const pad = { l: 58, r: 12, t: 14, b: 30 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const groupW = plotW / 12;
+  const gap = 2;
+  const barW = Math.max(3, (groupW * 0.8 - gap * (series.length - 1)) / series.length);
+  const y = (v) => pad.t + plotH - (v / maxValue) * plotH;
+  const axis = (v) => (Math.abs(v) < 0.0005 ? "0" : fmt(v));
+  const ticks = [0, 1, 2, 3, 4].map((k) => (maxValue / 4) * k);
+  const grid = ticks
+    .map((t) => `<line class="pc-grid" x1="${pad.l}" x2="${W - pad.r}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="pc-axis" x="${pad.l - 8}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end">${axis(t)}</text>`)
+    .join("");
+  const groups = SHORT.map((name, m) => {
+    const x0 = pad.l + groupW * m;
+    const startX = x0 + (groupW - (barW * series.length + gap * (series.length - 1))) / 2;
+    const bars = series
+      .map((s, i) => {
+        const v = s.values[m];
+        const h = Math.max(v > 0 ? 2 : 0, (v / maxValue) * plotH);
+        const x = startX + i * (barW + gap);
+        return `<rect class="pc-bar ${s.tone}" x="${x.toFixed(1)}" y="${(pad.t + plotH - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2"><title>${esc(name)} · ${esc(s.label)} : ${axis(v)} t</title></rect>`;
+      })
+      .join("");
+    const now = m + 1 === state.month ? `<rect class="pc-now" x="${x0.toFixed(1)}" y="${pad.t}" width="${groupW.toFixed(1)}" height="${plotH}"/>` : "";
+    return `${now}${bars}<text class="pc-axis${m + 1 === state.month ? " current" : ""}" x="${(x0 + groupW / 2).toFixed(1)}" y="${H - 9}" text-anchor="middle">${esc(name)}</text>`;
+  }).join("");
+  const modeLabel = mode === "dakar" ? "Port de Dakar" : mode === "kaolack" ? "Port de Kaolack" : "Dakar + Kaolack";
+  return `
+    <section class="panel anim-rise">
+      <div class="panel-head">
+        <div>
+          <h2>Sorties aux ports par mois — ${esc(state.year)}</h2>
+          <div class="muted-label">${esc(modeLabel)} · en tonnes</div>
+        </div>
+      </div>
+      <div class="tabs">${PORT_CHART_MODES.map((m) => `<button type="button" data-act="port-chart" data-mode="${m.id}" class="${m.id === mode ? "active" : ""}">${m.label}</button>`).join("")}</div>
+      <div class="year-legend">
+        ${series.map((s) => `<span class="legend-item"><i class="${s.tone}"></i>${esc(s.label)} · ${fmt(s.total) || "0"} t</span>`).join("")}
+      </div>
+      <div class="port-chart">
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sorties aux ports par mois et par produit">
+          ${grid}
+          ${groups}
+        </svg>
+      </div>
+    </section>`;
+}
+
 function portsPage() {
   const port = state.port;
   const section = monthView()[port];
@@ -2720,6 +2799,7 @@ function portsPage() {
   const open = section.opening || {};
   return `
     ${tools("")}
+    ${portSortiesPanel()}
     <section class="panel">
       <div class="panel-head">
         <div>
@@ -2854,10 +2934,27 @@ function scheduleSave() {
   saveTimer = setTimeout(saveNow, 400);
 }
 
+// Small inline indicator on the export button (no full-screen overlay).
+function setExportBusy(busy) {
+  document.querySelectorAll('[data-act="export-xlsx"]').forEach((btn) => {
+    if (busy) {
+      if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+      btn.classList.add("is-busy");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Export en cours…';
+    } else {
+      btn.classList.remove("is-busy");
+      btn.disabled = false;
+      btn.textContent = btn.dataset.label || "Exporter Excel";
+      delete btn.dataset.label;
+    }
+  });
+}
+
 async function exportExcel() {
   if (state.exporting) return;
   state.exporting = true;
-  showToast("Préparation du fichier Excel…", "success");
+  setExportBusy(true);
   try {
     if (savePending && canWrite()) {
       clearTimeout(saveTimer);
@@ -2881,6 +2978,7 @@ async function exportExcel() {
     showToast("Échec de l'export Excel : " + error.message, "danger");
   } finally {
     state.exporting = false;
+    setExportBusy(false);
   }
 }
 
@@ -3361,6 +3459,7 @@ app.addEventListener("click", async (event) => {
     return;
   }
   if (act === "port") state.port = button.dataset.port;
+  if (act === "port-chart") state.portChart = button.dataset.mode;
   if (act === "year") {
     state.year = Number(button.dataset.year);
     state.month = 1;
@@ -3425,37 +3524,6 @@ app.addEventListener("click", async (event) => {
     link.href = URL.createObjectURL(blob);
     link.download = "production-" + state.year + ".json";
     link.click();
-    return;
-  }
-  if (act === "restore") {
-    const ok = await showConfirmModal({
-      title: "Recharger depuis Excel",
-      message:
-        "Recharger l'année 2026 depuis le classeur Excel ? Les autres années déjà créées seront conservées, mais 2026 sera remplacée.",
-      confirmLabel: "Recharger 2026",
-      cancelLabel: "Annuler",
-      tone: "danger",
-    });
-    if (!ok) return;
-    const res = await api("/api/seed");
-    if (!res.ok) {
-      showToast("Droits insuffisants", "danger");
-      return;
-    }
-    const seed = normalizeStore(await res.json());
-    const keep = { ...state.data.years };
-    Object.assign(keep, seed.years);
-    state.data = seed;
-    state.data.years = keep;
-    state.year = Number(seed.meta.activeYear || 2026);
-    state.month = 1;
-    scheduleSave();
-    render();
-    await showAlertModal({
-      title: "Données rechargées",
-      message: "L'exercice 2026 a été restauré depuis le classeur Excel.",
-      tone: "success",
-    });
     return;
   }
   render();

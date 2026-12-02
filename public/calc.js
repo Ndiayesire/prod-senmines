@@ -309,6 +309,7 @@
         voyageMonth: month.voyageTonnes || null,
         mineStock,
         malStock,
+        brutFlags: month.stockBrut || {},
       }),
       flows: {
         extractionBc: sumBy(attBc, "extraction"),
@@ -435,8 +436,17 @@
     ];
     const dakar = prepRows(rows, ships.dakar, "dakar");
     const kaolack = prepRows(rows, ships.kaolack, "kaolack");
+    const flags = s.brutFlags || {};
+    const brutMine = num(s.mineStock);
+    const brut = {
+      mine: num(s.mineStock),
+      mal: num(s.malStock),
+      shownMine: !flags.mine || flags.mine.shown !== false,
+      shownMal: !flags.mal || flags.mal.shown !== false,
+    };
     const totVrac = {
-      usine: num(rows[0].usine) + num(rows[1].usine) + num(rows[2].usine),
+      // Excel: "Totaux Vrac" = SUM(C7:C9), plus C11 (minerai brut) in the months whose formula includes it
+      usine: num(rows[0].usine) + num(rows[1].usine) + num(rows[2].usine) + (flags.mine && flags.mine.inVrac ? brutMine : 0),
       dakar: num(rows[0].dakar) + num(rows[1].dakar) + num(rows[2].dakar),
       kaolack: num(rows[0].kaolack) + num(rows[1].kaolack) + num(rows[2].kaolack),
     };
@@ -470,7 +480,7 @@
       voyageTonnes,
       voyageDakar,
       voyageKaolack,
-      brut: { mine: num(s.mineStock), mal: num(s.malStock) },
+      brut,
       ships,
     };
   }
