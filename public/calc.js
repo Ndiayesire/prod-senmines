@@ -306,6 +306,9 @@
         hbKl,
         ships: month.ships || {},
         voyage: settings.voyageTonnes || 29,
+        voyageMonth: month.voyageTonnes || null,
+        mineStock,
+        malStock,
       }),
       flows: {
         extractionBc: sumBy(attBc, "extraction"),
@@ -447,9 +450,13 @@
       dakar: totVrac.dakar + totBb.dakar,
       kaolack: totVrac.kaolack + totBb.kaolack,
     };
-    const voyageTonnes = s.voyage || 29;
-    const voyagesDakar = (num(dakar[0].transporter) + num(dakar[1].transporter) + num(dakar[2].transporter)) / voyageTonnes;
-    const voyagesKaolack = (num(kaolack[0].transporter) + num(kaolack[1].transporter) + num(kaolack[2].transporter)) / voyageTonnes;
+    const voyageDefault = s.voyage || 29;
+    const vm = s.voyageMonth || {};
+    const voyageDakar = num(vm.dakar) > 0 ? num(vm.dakar) : voyageDefault;
+    const voyageKaolack = num(vm.kaolack) > 0 ? num(vm.kaolack) : voyageDefault;
+    const voyageTonnes = voyageDakar;
+    const voyagesDakar = (num(dakar[0].transporter) + num(dakar[1].transporter) + num(dakar[2].transporter)) / voyageDakar;
+    const voyagesKaolack = (num(kaolack[0].transporter) + num(kaolack[1].transporter) + num(kaolack[2].transporter)) / voyageKaolack;
     return {
       rows,
       dakar,
@@ -461,6 +468,9 @@
       voyagesDakar,
       voyagesKaolack,
       voyageTonnes,
+      voyageDakar,
+      voyageKaolack,
+      brut: { mine: num(s.mineStock), mal: num(s.malStock) },
       ships,
     };
   }

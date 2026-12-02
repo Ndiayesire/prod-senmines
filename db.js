@@ -182,6 +182,10 @@ async function writeProduction(data, source = "save") {
   return setStore("production", data, source);
 }
 
+async function writeSeed(data, source = "seed-update") {
+  return setStore("seed", data, source);
+}
+
 async function readSeed() {
   let seed = await getStore("seed");
   if (!seed && fs.existsSync(seedPath)) {
@@ -493,6 +497,7 @@ module.exports = {
   readProduction,
   writeProduction,
   readSeed,
+  writeSeed,
   readRh,
   writeRh,
   isValidRh,

@@ -2565,6 +2565,8 @@ input.cell.text { width: 150px; text-align: center; }
   background: var(--teal-soft);
   color: var(--ink);
 }
+.stock-table tr.brut td.prod { font-style: italic; }
+.stock-table tr.brut td.calc { color: var(--muted, inherit); }
 .stock-block.kaolack { max-width: 560px; }
 .stock-help { margin-top: 10px; }
 

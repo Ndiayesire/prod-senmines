@@ -1594,7 +1594,7 @@ function searchBar() {
       </div>
       <div class="search-hits">
         ${pages.length ? pages.map((hit) => `<button type="button" class="search-chip" data-act="page" data-page="${hit.page}">${esc(hit.label)}</button>`).join("") : `<span class="search-empty">Aucune page</span>`}
-        ${notes.slice(0, 6).map((note) => `<button type="button" class="search-chip note" data-act="page" data-page="board">J${note.day} · ${esc(note.where)}</button>`).join("")}
+        ${notes.slice(0, 6).map((note) => `<button type="button" class="search-chip note" data-act="page" data-page="board">${note.day ? "J" + note.day + " · " : ""}${esc(note.where)}</button>`).join("")}
       </div>
       <button type="button" class="btn" data-act="clear-search">Effacer</button>
     </div>`;
@@ -2114,6 +2114,10 @@ function stockSheet() {
   const inv = dash.rows.filter((row) => textMatch(row.label, q));
   const dk = dash.dakar.filter((row) => textMatch(row.label, q));
   const kl = dash.kaolack.filter((row) => textMatch(row.label, q));
+  const brut = [
+    { label: PRODUCT_NAMES.mine, usine: dash.brut.mine },
+    { label: "Hormite Brut", usine: dash.brut.mal },
+  ].filter((row) => textMatch(row.label, q));
   return `
     <div class="stock-sheet">
       <div class="stock-top">
@@ -2160,6 +2164,12 @@ function stockSheet() {
                 <td class="calc">${fmt(dash.tot.dakar)}</td>
                 <td class="calc">${fmt(dash.tot.kaolack)}</td>
               </tr>
+              ${brut.map((row) => `<tr class="brut">
+                <td class="prod">${esc(row.label)}</td>
+                <td class="calc">${fmt(row.usine)}</td>
+                <td class="calc"></td>
+                <td class="calc"></td>
+              </tr>`).join("")}
             </tbody>
           </table>
         </section>
@@ -2189,7 +2199,7 @@ function stockSheet() {
               </tr>`).join("")}
               <tr class="blank"><td colspan="4"></td></tr>
               <tr class="foot">
-                <td class="prod">Nb. Voyages Vrac</td>
+                <td class="prod">Nb. Voyages Vrac <span class="muted-label">(÷ ${fmt(dash.voyageDakar)} t)</span></td>
                 <td class="calc" colspan="3">${fmt(dash.voyagesDakar)}</td>
               </tr>
             </tbody>
@@ -2221,7 +2231,7 @@ function stockSheet() {
             </tr>`).join("")}
             <tr class="blank"><td colspan="4"></td></tr>
             <tr class="foot">
-              <td class="prod">Nb. Voyages Vrac</td>
+              <td class="prod">Nb. Voyages Vrac <span class="muted-label">(÷ ${fmt(dash.voyageKaolack)} t)</span></td>
               <td class="calc" colspan="3">${fmt(dash.voyagesKaolack)}</td>
             </tr>
           </tbody>
@@ -2244,7 +2254,7 @@ function stockPage() {
 }
 
 function tools(extra) {
-  return `<div class="tools">${extra || ""}<button class="primary" data-act="new-year">Nouvelle année</button><button data-act="restore">Recharger l'Excel d'origine</button></div>`;
+  return `<div class="tools">${extra || ""}<button class="primary" data-act="export-xlsx" title="Télécharger le classeur Excel (.xlsm) avec toutes les formules">Exporter Excel</button><button class="primary" data-act="new-year">Nouvelle année</button><button data-act="restore">Recharger l'Excel d'origine</button></div>`;
 }
 
 function kpi(label, value, hint, tone, icon) {
@@ -2327,7 +2337,7 @@ function dashboard() {
     ${yearProductionPanel()}
     <section class="panel anim-rise">
       <div class="panel-head"><div><h2>Observations</h2></div></div>
-      ${notes.length ? `<ul class="obs-list">${notes.map((note) => `<li><strong>J${note.day} · ${esc(note.where)}</strong> — ${esc(note.text)}</li>`).join("")}</ul>` : `<div class="empty">Aucune observation saisie ce mois-ci.</div>`}
+      ${notes.length ? `<ul class="obs-list">${notes.map((note) => `<li><strong>${note.day ? "J" + note.day + " · " : ""}${esc(note.where)}</strong> — ${esc(note.text)}</li>`).join("")}</ul>` : `<div class="empty">Aucune observation saisie ce mois-ci.</div>`}
     </section>`;
 }
 
@@ -2435,18 +2445,46 @@ function stockGap() {
   return max > 0.5 ? max : 0;
 }
 
+const NOTE_LINE_LABELS = {
+  attBc: PRODUCT_NAMES.bc,
+  vrac: PRODUCT_NAMES.vrac,
+  mine: PRODUCT_NAMES.mine,
+  mal: PRODUCT_NAMES.mal,
+  cla: PRODUCT_NAMES.cla,
+  bb: PRODUCT_NAMES.bb,
+  attBcPort: PRODUCT_NAMES.bc + " · port",
+  attPort: PRODUCT_NAMES.vrac + " · port",
+  hormPort: PRODUCT_NAMES.cla + " · port",
+  hormPortBb: PRODUCT_NAMES.bb + " · port",
+  stock: "Stock",
+};
+
 function monthNotes() {
   const view = monthView();
   const found = [];
-  for (const day of view.attBc.days) if (day.obs) found.push({ day: day.day, where: PRODUCT_NAMES.bc, text: day.obs });
-  for (const day of view.mine.days) if (day.obs) found.push({ day: day.day, where: "Minerai", text: day.obs });
+  const seen = new Set();
+  const push = (day, where, text) => {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    const key = (day || "") + "|" + where + "|" + clean;
+    if (seen.has(key)) return;
+    seen.add(key);
+    found.push({ day: day || null, where, text: clean });
+  };
+  for (const day of view.attBc.days) push(day.day, PRODUCT_NAMES.bc, day.obs);
+  for (const day of view.mine.days) push(day.day, PRODUCT_NAMES.mine, day.obs);
   for (const port of ["attBcPort", "attPort", "hormPort", "hormPortBb"]) {
+    const name = NOTE_LINE_LABELS[port];
     for (const day of view[port].days) {
-      if (day.dkObs) found.push({ day: day.day, where: port + " Dakar", text: day.dkObs });
-      if (day.klObs) found.push({ day: day.day, where: port + " Kaolack", text: day.klObs });
+      push(day.day, name + " · Dakar", day.dkObs);
+      push(day.day, name + " · Kaolack", day.klObs);
     }
   }
-  return found.slice(0, 12);
+  for (const note of monthData().notes || []) {
+    push(note.day, NOTE_LINE_LABELS[note.line] || "Stock", note.text);
+  }
+  found.sort((a, b) => (a.day || 99) - (b.day || 99));
+  return found.slice(0, 40);
 }
 
 function monthProduction(line) {
@@ -2748,7 +2786,9 @@ function paramsPage() {
         <label>Cadence vrac par défaut<input class="cell" data-bind="g|vrac" value="${esc(inputVal(settings.rates.vrac))}" inputmode="decimal"></label>
         <label>Cadence malaxage par défaut<input class="cell" data-bind="g|mal" value="${esc(inputVal(settings.rates.mal))}" inputmode="decimal"></label>
         <label>Cadence classique par défaut<input class="cell" data-bind="g|cla" value="${esc(inputVal(settings.rates.cla))}" inputmode="decimal"></label>
-        <label>Tonnes par voyage<input class="cell" data-bind="g|voyage" value="${esc(inputVal(settings.voyageTonnes))}" inputmode="decimal"></label>
+        <label>Tonnes par voyage (défaut année)<input class="cell" data-bind="g|voyage" value="${esc(inputVal(settings.voyageTonnes))}" inputmode="decimal"></label>
+        <label>Tonnes par voyage · Dakar (${esc(MONTHS[state.month - 1])})<input class="cell" data-bind="v|dakar" value="${esc(inputVal((month.voyageTonnes || {}).dakar))}" placeholder="${esc(inputVal(settings.voyageTonnes))}" inputmode="decimal"></label>
+        <label>Tonnes par voyage · Kaolack (${esc(MONTHS[state.month - 1])})<input class="cell" data-bind="v|kaolack" value="${esc(inputVal((month.voyageTonnes || {}).kaolack))}" placeholder="${esc(inputVal(settings.voyageTonnes))}" inputmode="decimal"></label>
       </div>
     </section>
     <section class="panel">
@@ -2806,12 +2846,46 @@ function showToast(message, tone = "success") {
   }, 2200);
 }
 
+let savePending = false;
+
 function scheduleSave() {
   clearTimeout(saveTimer);
+  savePending = true;
   saveTimer = setTimeout(saveNow, 400);
 }
 
+async function exportExcel() {
+  if (state.exporting) return;
+  state.exporting = true;
+  showToast("Préparation du fichier Excel…", "success");
+  try {
+    if (savePending && canWrite()) {
+      clearTimeout(saveTimer);
+      await saveNow();
+    }
+    const res = await api("/api/export/xlsx?year=" + encodeURIComponent(state.year));
+    if (!res.ok) {
+      const info = await res.json().catch(() => ({}));
+      throw new Error(info.error || "Export impossible");
+    }
+    const blob = await res.blob();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "Production " + state.year + ".xlsm";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    showToast("Fichier Excel exporté", "success");
+  } catch (error) {
+    showToast("Échec de l'export Excel : " + error.message, "danger");
+  } finally {
+    state.exporting = false;
+  }
+}
+
 async function saveNow() {
+  savePending = false;
   if (!canWrite()) {
     showToast("Lecture seule — enregistrement impossible", "danger");
     return;
@@ -2839,6 +2913,13 @@ function writeBind(bind, raw) {
     if (!month.ships.kaolack) month.ships.kaolack = {};
     if (b) month.ships[a][b] = parseNum(raw);
     else month.ships.dakar[a] = parseNum(raw);
+    return;
+  }
+  if (scope === "v") {
+    const month = monthData();
+    if (!month.voyageTonnes) month.voyageTonnes = {};
+    const n = parseNum(raw);
+    month.voyageTonnes[a] = n > 0 ? n : null;
     return;
   }
   if (scope === "r") {
@@ -3332,6 +3413,10 @@ app.addEventListener("click", async (event) => {
   }
   if (act === "propagate") {
     propagate();
+    return;
+  }
+  if (act === "export-xlsx") {
+    await exportExcel();
     return;
   }
   if (act === "export") {

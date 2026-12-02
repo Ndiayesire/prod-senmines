@@ -17,10 +17,18 @@ const {
   dbInfo,
 } = require("./db");
 const auth = require("./auth");
+const { exportWorkbook } = require("./lib/xl-export");
 
 const root = __dirname;
 const pub = path.join(root, "public");
 const port = Number(process.env.PORT) || 4173;
+
+// Excel template used for exports (formulas, macros and layout are kept as-is).
+let exportTemplate = null;
+function loadExportTemplate() {
+  if (!exportTemplate) exportTemplate = fs.readFileSync(path.join(root, "templates", "production-template.xlsm"));
+  return exportTemplate;
+}
 
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -197,6 +205,24 @@ const server = http.createServer(async (req, res) => {
       const session = await requireUser(req, res);
       if (!session) return;
       sendJson(res, 200, await readProduction());
+      return;
+    }
+    if (req.method === "GET" && url.pathname === "/api/export/xlsx") {
+      const session = await requireUser(req, res);
+      if (!session) return;
+      const store = await readProduction();
+      const years = Object.keys(store.years || {});
+      const wanted = String(url.searchParams.get("year") || (store.meta && store.meta.activeYear) || years[years.length - 1]);
+      if (!store.years || !store.years[wanted]) {
+        sendJson(res, 404, { error: "Exercice introuvable" });
+        return;
+      }
+      const buffer = await exportWorkbook(loadExportTemplate(), store, wanted);
+      send(res, 200, buffer, "application/vnd.ms-excel.sheet.macroEnabled.12", {
+        "Content-Disposition": `attachment; filename="Production ${wanted}.xlsm"`,
+        "Content-Length": buffer.length,
+        "Access-Control-Expose-Headers": "Content-Disposition",
+      });
       return;
     }
     if (req.method === "GET" && url.pathname === "/api/seed") {
