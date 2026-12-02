@@ -2968,7 +2968,10 @@ async function exportExcel() {
     const blob = await res.blob();
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "Production " + state.year + ".xlsm";
+    const now = new Date();
+    const p2 = (n) => String(n).padStart(2, "0");
+    const stamp = `${p2(now.getDate())}-${p2(now.getMonth() + 1)}-${now.getFullYear()} ${p2(now.getHours())}h${p2(now.getMinutes())}`;
+    link.download = `Production-${state.year} - ${stamp}.xlsm`;
     document.body.appendChild(link);
     link.click();
     link.remove();
