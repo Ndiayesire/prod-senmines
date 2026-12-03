@@ -2951,6 +2951,8 @@ function setExportBusy(busy) {
   });
 }
 
+let macroHelpShown = false;
+
 async function exportExcel() {
   if (state.exporting) return;
   state.exporting = true;
@@ -2977,6 +2979,17 @@ async function exportExcel() {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 4000);
     showToast("Fichier Excel exporté", "success");
+    if (!macroHelpShown) {
+      macroHelpShown = true;
+      showAlertModal({
+        title: "Avant d'ouvrir le fichier Excel",
+        message:
+          "Les boutons des mois (JANVIER, FÉVRIER…) utilisent des macros. Excel les bloque sur un fichier téléchargé, ce qui provoque l'erreur « Impossible d'exécuter la macro ».",
+        detail:
+          "Pour l'éviter : 1) clic droit sur le fichier .xlsm > Propriétés > cochez « Débloquer » > OK. 2) Ouvrez-le, puis cliquez sur « Activer la modification » et « Activer le contenu ».",
+        tone: "warn",
+      });
+    }
   } catch (error) {
     showToast("Échec de l'export Excel : " + error.message, "danger");
   } finally {
