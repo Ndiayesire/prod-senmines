@@ -28,6 +28,7 @@ const ICONS = {
   panel: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
   collapse: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18 9 12l6-6"/></svg>',
   expand: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg>',
+  excel: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m8.5 12.5 3.5 4.5M12 12.5l-3.5 4.5"/><path d="M15.5 12.5v4.5h2"/></svg>',
   menu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>',
   user: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>',
@@ -2299,7 +2300,7 @@ function stockPage() {
 }
 
 function tools(extra) {
-  return `<div class="tools">${extra || ""}<button class="primary" data-act="export-xlsx" title="Télécharger le classeur Excel (.xlsm) avec toutes les formules">Exporter Excel</button><button class="primary" data-act="new-year">Nouvelle année</button></div>`;
+  return `<div class="tools">${extra || ""}<button class="primary" data-act="export-xlsx" title="Télécharger le classeur Excel (.xlsm) avec toutes les formules">${ICONS.excel}<span>Exporter Excel</span></button></div>`;
 }
 
 function kpi(label, value, hint, tone, icon) {
@@ -2982,14 +2983,14 @@ function scheduleSave() {
 function setExportBusy(busy) {
   document.querySelectorAll('[data-act="export-xlsx"]').forEach((btn) => {
     if (busy) {
-      if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+      if (!btn.dataset.label) btn.dataset.label = btn.innerHTML;
       btn.classList.add("is-busy");
       btn.disabled = true;
       btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Export en cours…';
     } else {
       btn.classList.remove("is-busy");
       btn.disabled = false;
-      btn.textContent = btn.dataset.label || "Exporter Excel";
+      btn.innerHTML = btn.dataset.label || ICONS.excel + "<span>Exporter Excel</span>";
       delete btn.dataset.label;
     }
   });
@@ -3586,6 +3587,24 @@ app.addEventListener("click", async (event) => {
     return;
   }
   if (act === "propagate") {
+    if (state.month >= 12) {
+      showToast("Décembre est le dernier mois : rien à aligner", "danger");
+      return;
+    }
+    const fromLabel = MONTHS[state.month - 1].toLowerCase();
+    const nextLabel = MONTHS[state.month].toLowerCase();
+    const period = state.month === 11 ? `de ${nextLabel}` : `de ${nextLabel} à décembre`;
+    const fromPhrase = /^[aeiouéèêàh]/i.test(fromLabel) ? `d'${fromLabel}` : `de ${fromLabel}`;
+    const ok = await showConfirmModal({
+      title: "Aligner les mois suivants ?",
+      message:
+        `Les reports d'ouverture ${period} seront remplacés par les soldes de fin ${fromPhrase}, puis recalculés mois après mois. ` +
+        "Les reports saisis à la main pour ces mois seront écrasés.",
+      confirmLabel: "Aligner",
+      cancelLabel: "Annuler",
+      tone: "warn",
+    });
+    if (!ok) return;
     propagate();
     return;
   }
