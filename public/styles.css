@@ -3105,20 +3105,208 @@ html.theme-dark .rh-form-section {
 }
 @media (max-width: 1100px) {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .split, .params, .stock-top, .year-cards { grid-template-columns: 1fr; }
+  .split, .params, .stock-top, .year-cards { grid-template-columns: minmax(0, 1fr); }
   .stock-block.kaolack { max-width: none; }
 }
-@media (max-width: 860px) {
-  .app-shell { grid-template-columns: 1fr; }
-  .sidebar {
-    position: relative;
+
+/* Drawer controls only exist on phones / small tablets. */
+.nav-burger,
+.nav-backdrop { display: none; }
+
+@media (max-width: 1024px) {
+  /* —— Navigation: the sidebar becomes an off-canvas drawer —— */
+  .app-shell,
+  .app-shell.is-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .sidebar,
+  .sidebar.is-collapsed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
     height: auto;
+    width: min(300px, 86vw);
+    max-width: min(300px, 86vw);
+    z-index: 60;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-105%);
+    visibility: hidden;
+    overscroll-behavior: contain;
+    transition: transform 0.24s ease, visibility 0s linear 0.24s;
+  }
+  .app-shell.is-nav-open .sidebar {
+    transform: none;
+    visibility: visible;
+    box-shadow: 0 0 48px rgba(0, 0, 0, 0.45);
+    transition: transform 0.24s ease, visibility 0s;
+  }
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(8, 18, 24, 0.55);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .app-shell.is-nav-open .nav-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* While the drawer is open, the page behind it is frozen by app.js (syncNavLock):
+     body.nav-locked pins the page in place so mobile browsers cannot shift it. */
+  body.nav-locked {
+    position: fixed;
+    left: 0;
+    right: 0;
+    overflow: hidden;
+    width: 100%;
+  }
+  .nav-burger {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: var(--hdr-h);
+    height: var(--hdr-h);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--hdr-r);
+    background: var(--card);
+    color: var(--ink);
+  }
+  .nav-burger:active { background: var(--teal-soft); color: var(--teal); }
+  .nav-item { min-height: 42px; }
+
+  /* —— Top bar: title + quick icons on the first row, filters on the second —— */
+  .app-header {
+    height: auto;
+    min-height: var(--topbar-h);
     max-height: none;
   }
-  .search { width: min(160px, 34vw); }
+  .topbar {
+    --hdr-h: 34px;
+    height: auto;
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .topbar-actions { display: contents; }
+  .topbar-left { order: 1; flex: 1 1 120px; min-width: 0; gap: 10px; }
+  .topbar h1 { font-size: 16px; }
+  .topbar-icons { order: 2; flex: 0 0 auto; }
+  .topbar-cluster:not(.topbar-icons) {
+    order: 3;
+    display: flex;
+    flex: 1 1 150px;
+    min-width: 0;
+  }
+  .topbar-cluster .search { flex: 1 1 auto; width: auto; min-width: 0; }
+  .topbar-cluster .search input { font-size: 16px; }
+  .topbar .topbar-cta,
+  .topbar .btn.topbar-cta { order: 4; flex: 0 0 auto; height: var(--hdr-h); padding: 0 10px; }
   .year-select-label { display: none; }
+  .year-select-input { min-width: 64px; }
   .btn-primary { padding: 0 10px; }
   .topbar-eyebrow { display: none; }
+
+  /* —— Page chrome —— */
+  .subbar {
+    padding: 8px 12px 0;
+    margin-top: 8px;
+    gap: 8px;
+  }
+  .meta-pills { gap: 6px; }
+  .pill { padding: 5px 10px; font-size: 11.5px; }
+  .year-month-nav { width: 100%; min-width: 0; }
+  .months {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .months::-webkit-scrollbar { display: none; }
+  .months button { flex: 0 0 auto; padding: 8px 12px; }
+  .content { padding: 12px 12px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .panel { padding: 14px; border-radius: 14px; }
+  .panel-head { flex-wrap: wrap; gap: 10px; }
+  .panel-head-actions { width: 100%; }
+  .search-bar { padding: 10px 12px; }
+  .search-bar-summary { min-width: 0; width: 100%; }
+  .tools { gap: 6px; }
+  .tools button,
+  .tabs button,
+  .btn { padding: 9px 12px; }
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: 0 0 auto; }
+
+  /* —— Wide content scrolls inside its own box, never the page —— */
+  .stock-block { overflow-x: auto; padding: 12px; }
+  .stock-block.kaolack { max-width: none; }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .year-wrap { overflow-x: auto; }
+  .year-table {
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+  }
+  .year-table th,
+  .year-table td {
+    white-space: nowrap;
+    word-break: normal;
+    padding: 10px 8px;
+  }
+  .year-table th.prod.sticky,
+  .year-table td.prod.sticky {
+    width: auto;
+    min-width: 130px;
+    max-width: 150px;
+    white-space: normal;
+    box-shadow: 1px 0 0 var(--table-line);
+  }
+  .params input,
+  .modal-form-grid input,
+  .modal-form-grid select,
+  .rh-field input,
+  .rh-field select,
+  .login-card input { font-size: 16px; }
+
+  /* RH tables / filters */
+  .rh-panel-tools,
+  .panel-head .rh-panel-tools { width: 100%; justify-content: flex-start; }
+  .rh-panel-tools .rh-table-search { width: 100%; min-width: 0; flex: 1 1 100%; }
+  .panel-head .rh-filter-months { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+
+  /* —— Dialogs —— */
+  #modal-host { padding: 12px; }
+  .modal:not(.modal-wide) {
+    padding: 18px 16px 14px;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+  .modal.modal-form,
+  .modal.modal-rh-form { grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .modal-icon { width: 36px; height: 36px; font-size: 18px; }
+  .modal-actions { flex-wrap: wrap; }
+  .modal-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .modal.modal-wide { width: calc(100vw - 24px); }
+  .toast { min-width: 0; }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid,
+  .params { grid-template-columns: minmax(0, 1fr); }
+  .hub-grid { gap: 12px; }
 }
 @media print {
   .sidebar, .topbar-actions, .tools, .months { display: none !important; }

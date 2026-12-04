@@ -28,6 +28,8 @@ const ICONS = {
   panel: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
   collapse: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18 9 12l6-6"/></svg>',
   expand: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg>',
+  menu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>',
   user: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>',
   lock: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   logout: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',
@@ -475,6 +477,7 @@ const state = {
   userMenuOpen: false,
   darkMode: localStorage.getItem("senmines_dark") !== "0",
   sidebarCollapsed: localStorage.getItem("senmines_sidebar") === "1",
+  mobileNavOpen: false,
   audit: [],
   auditLoading: false,
   token: readStoredToken(),
@@ -484,6 +487,25 @@ const state = {
   loginBusy: false,
   rememberMe: isRememberEnabled(),
 };
+
+// Phones, landscape phones and tablets: the sidebar becomes an off-canvas drawer (see styles.css, max-width 1024px).
+const MOBILE_NAV_QUERY = "(max-width: 1024px)";
+function isMobileNav() {
+  return !!(window.matchMedia && window.matchMedia(MOBILE_NAV_QUERY).matches);
+}
+
+function navCollapsedClass() {
+  return state.sidebarCollapsed && !isMobileNav() ? "is-collapsed" : "";
+}
+function navShellClass() {
+  return state.mobileNavOpen && isMobileNav() ? "is-nav-open" : "";
+}
+function navBurger() {
+  return `<button class="nav-burger" type="button" data-act="open-nav" title="Menu" aria-label="Ouvrir le menu" aria-expanded="${state.mobileNavOpen ? "true" : "false"}">${ICONS.menu}</button>`;
+}
+function navBackdrop() {
+  return `<div class="nav-backdrop" data-act="close-nav" aria-hidden="true"></div>`;
+}
 
 function apiBase() {
   const raw = (window.SENMINES_API_BASE || "").trim().replace(/\/+$/, "");
@@ -813,7 +835,25 @@ function ensureLine(line) {
   return month;
 }
 
+// Freeze the page behind the open drawer and restore the scroll position on close.
+let navLockScrollY = 0;
+function syncNavLock() {
+  const body = document.body;
+  const shouldLock = !!(state.mobileNavOpen && isMobileNav() && state.user);
+  const locked = body.classList.contains("nav-locked");
+  if (shouldLock && !locked) {
+    navLockScrollY = window.scrollY || 0;
+    body.style.top = -navLockScrollY + "px";
+    body.classList.add("nav-locked");
+  } else if (!shouldLock && locked) {
+    body.classList.remove("nav-locked");
+    body.style.top = "";
+    window.scrollTo(0, navLockScrollY);
+  }
+}
+
 function render(opts = {}) {
+  syncNavLock();
   document.documentElement.classList.toggle("theme-dark", !!state.darkMode);
   if (!state.user) {
     syncRouteToUrl();
@@ -1098,7 +1138,7 @@ function rhPanelTools(placeholder = "Rechercher…") {
 
 function rhShell() {
   const theme = state.darkMode ? "theme-dark" : "";
-  const collapsed = state.sidebarCollapsed ? "is-collapsed" : "";
+  const collapsed = navCollapsedClass();
   const title = RH_PAGE_TITLES[state.rhPage] || "RH";
   const badges = rhBadges();
   const views = state.rhData ? rhViews() : null;
@@ -1110,7 +1150,7 @@ function rhShell() {
         ? `<button class="btn btn-primary topbar-cta" type="button" data-act="rh-cdd-new">Nouveau CDD</button>`
         : "";
   return `
-    <div class="app-shell ${theme} ${collapsed}">
+    <div class="app-shell ${theme} ${collapsed} ${navShellClass()}">
       <aside class="sidebar ${collapsed}" aria-label="Navigation RH">
         <div class="brand">
           <button class="brand-mark-btn" type="button" data-act="go-hub" title="Retour aux modules" aria-label="Retour aux modules">
@@ -1159,10 +1199,12 @@ function rhShell() {
           </div>
         </div>
       </aside>
+      ${navBackdrop()}
       <div class="main">
         <header class="app-header">
           <div class="topbar">
             <div class="topbar-left">
+              ${navBurger()}
               <div class="topbar-title-wrap">
                 <h1>${esc(title)}</h1>
               </div>
@@ -1624,9 +1666,9 @@ function shell() {
   const badges = navBadges();
   const alerts = notifCount();
   const theme = state.darkMode ? "theme-dark" : "";
-  const collapsed = state.sidebarCollapsed ? "is-collapsed" : "";
+  const collapsed = navCollapsedClass();
   return `
-    <div class="app-shell ${theme} ${collapsed}">
+    <div class="app-shell ${theme} ${collapsed} ${navShellClass()}">
       <aside class="sidebar ${collapsed}" aria-label="Navigation Senegal Mines">
         <div class="brand">
           <button class="brand-mark-btn" type="button" data-act="go-hub" title="Retour aux modules" aria-label="Retour aux modules">
@@ -1687,10 +1729,12 @@ function shell() {
           </div>
         </div>
       </aside>
+      ${navBackdrop()}
       <div class="main">
         <header class="app-header">
           <div class="topbar">
             <div class="topbar-left">
+              ${navBurger()}
               <div class="topbar-title-wrap">
                 <h1>${esc(PAGE_TITLES[state.page] || "Production")}</h1>
               </div>
@@ -3205,6 +3249,16 @@ app.addEventListener("click", async (event) => {
     return;
   }
   const act = button.dataset.act;
+  if (act === "open-nav" || act === "close-nav") {
+    state.mobileNavOpen = act === "open-nav";
+    state.userMenuOpen = false;
+    render();
+    return;
+  }
+  // Picking something in the drawer closes it (the action below re-renders the page).
+  if (state.mobileNavOpen && button.closest(".sidebar") && act !== "toggle-user-menu" && act !== "toggle-sidebar") {
+    state.mobileNavOpen = false;
+  }
   if (act === "clear-search") {
     state.search = "";
     render({ focusSearch: true, caret: 0 });
@@ -3218,8 +3272,13 @@ app.addEventListener("click", async (event) => {
     return;
   }
   if (act === "toggle-sidebar") {
-    state.sidebarCollapsed = !state.sidebarCollapsed;
-    localStorage.setItem("senmines_sidebar", state.sidebarCollapsed ? "1" : "0");
+    if (isMobileNav()) {
+      // On phones the toggle just closes the drawer; the desktop collapsed preference is left untouched.
+      state.mobileNavOpen = false;
+    } else {
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      localStorage.setItem("senmines_sidebar", state.sidebarCollapsed ? "1" : "0");
+    }
     render();
     return;
   }
@@ -3993,6 +4052,23 @@ async function boot() {
   }
   render();
 }
+
+// Leaving the phone breakpoint (rotation, resize): drop the drawer state and re-render with the right layout.
+if (window.matchMedia) {
+  const navMq = window.matchMedia(MOBILE_NAV_QUERY);
+  const onNavMqChange = () => {
+    state.mobileNavOpen = false;
+    if (state.user) render();
+  };
+  if (navMq.addEventListener) navMq.addEventListener("change", onNavMqChange);
+  else if (navMq.addListener) navMq.addListener(onNavMqChange);
+}
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && state.mobileNavOpen) {
+    state.mobileNavOpen = false;
+    render();
+  }
+});
 
 window.addEventListener("hashchange", () => {
   onHashRoute().catch(() => {});
