@@ -483,6 +483,7 @@ const state = {
   mobileNavOpen: false,
   audit: [],
   auditLoading: false,
+  dbInfo: null,
   token: readStoredToken(),
   user: null,
   users: [],
@@ -2063,6 +2064,16 @@ async function loadAuditLog() {
   }
 }
 
+async function loadDbInfo() {
+  try {
+    const res = await api("/api/db-info");
+    if (!res.ok) throw new Error("db-info failed");
+    state.dbInfo = await res.json();
+  } catch {
+    state.dbInfo = null;
+  }
+}
+
 function auditPage() {
   const q = searchQuery();
   const rows = (state.audit || []).filter((entry) => {
@@ -2305,12 +2316,7 @@ function tools(extra) {
   const saveBtn = canWrite()
     ? `<button class="primary" type="button" data-act="save-now" title="Enregistrer immédiatement en base">${ICONS.save}<span>Enregistrer</span></button>`
     : "";
-  const dumpBtn = `<button type="button" data-act="export-json" title="Télécharger une sauvegarde JSON (production + RH)">${ICONS.download}<span>Exporter JSON</span></button>`;
-  const sqliteBtn = canWrite()
-    ? `<button type="button" data-act="export-sqlite" title="Télécharger le fichier SQLite (si disponible)">${ICONS.download}<span>Dump SQLite</span></button>`
-    : "";
-  const excelBtn = `<button class="primary" type="button" data-act="export-xlsx" title="Télécharger le classeur Excel (.xlsm) avec toutes les formules">${ICONS.excel}<span>Exporter Excel</span></button>`;
-  return `<div class="tools">${saveBtn}${extra || ""}${dumpBtn}${sqliteBtn}${excelBtn}</div>`;
+  return `<div class="tools">${saveBtn}${extra || ""}<button class="primary" type="button" data-act="export-xlsx" title="Télécharger le classeur Excel (.xlsm) avec toutes les formules">${ICONS.excel}<span>Exporter Excel</span></button></div>`;
 }
 
 function kpi(label, value, hint, tone, icon) {
@@ -2902,6 +2908,36 @@ function portFoot(label, bag, cols) {
   return `<tr class="foot"><td class="day">${label}</td>${cols.map((col) => `<td class="calc">${col[3] === "text" ? "" : fmt(bag[col[0]])}</td>`).join("")}</tr>`;
 }
 
+function dbSavePanel() {
+  const info = state.dbInfo || null;
+  const engine = info && info.engine ? String(info.engine) : "…";
+  const detail =
+    engine === "supabase"
+      ? info.project
+        ? `Projet ${info.project}`
+        : "Supabase distant"
+      : engine === "sqlite"
+        ? "Fichier local SQLite"
+        : "Chargement…";
+  const sqliteBtn =
+    canWrite() && engine === "sqlite"
+      ? `<button class="btn" type="button" data-act="export-sqlite" title="Télécharger le fichier SQLite">${ICONS.download}<span>Dump SQLite</span></button>`
+      : "";
+  return `
+    <section class="panel db-save-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Sauvegarde base de données</h2>
+          <p class="panel-sub">Auto-save actif · moteur <strong>${esc(engine)}</strong> · ${esc(detail)}</p>
+        </div>
+      </div>
+      <div class="db-save-actions">
+        <button class="btn" type="button" data-act="export-json" title="Télécharger une sauvegarde JSON (production + RH)">${ICONS.download}<span>Exporter JSON</span></button>
+        ${sqliteBtn}
+      </div>
+    </section>`;
+}
+
 function paramsPage() {
   const month = monthData();
   const ratios = month.ratios || {};
@@ -2909,6 +2945,7 @@ function paramsPage() {
   const years = yearList().slice().reverse();
   return `
     ${tools("")}
+    ${dbSavePanel()}
     <section class="panel">
       <div class="panel-head">
         <div>
@@ -3575,6 +3612,8 @@ app.addEventListener("click", async (event) => {
       state.module = "production";
       state.page = "bateau";
       render();
+      await loadDbInfo();
+      render();
       return;
     }
     if (action === "users") {
@@ -3620,6 +3659,12 @@ app.addEventListener("click", async (event) => {
     if (state.page === "audit") {
       render();
       await loadAuditLog();
+      render();
+      return;
+    }
+    if (state.page === "bateau") {
+      render();
+      await loadDbInfo();
       render();
       return;
     }
@@ -4188,6 +4233,12 @@ async function onHashRoute() {
       render();
       return;
     }
+    if (state.page === "bateau") {
+      render();
+      await loadDbInfo();
+      render();
+      return;
+    }
     if (state.page === "users") {
       render();
       try {
@@ -4232,6 +4283,7 @@ async function boot() {
       }
       render();
       if (state.module === "production" && state.page === "audit") await loadAuditLog().then(() => render());
+      if (state.module === "production" && state.page === "bateau") await loadDbInfo().then(() => render());
       if (state.module === "production" && state.page === "users" && isAdmin()) {
         try {
           await loadUsers();
