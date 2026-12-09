@@ -15,6 +15,8 @@ const {
   getAuditDetail,
   rollbackTo,
   dbInfo,
+  exportDump,
+  isSupabase,
 } = require("./db");
 const auth = require("./auth");
 const { exportWorkbook } = require("./lib/xl-export");
@@ -220,6 +222,39 @@ const server = http.createServer(async (req, res) => {
       const buffer = await exportWorkbook(loadExportTemplate(), store, wanted);
       send(res, 200, buffer, "application/vnd.ms-excel.sheet.macroEnabled.12", {
         "Content-Disposition": `attachment; filename="Production ${wanted}.xlsm"`,
+        "Content-Length": buffer.length,
+        "Access-Control-Expose-Headers": "Content-Disposition",
+      });
+      return;
+    }
+    if (req.method === "GET" && url.pathname === "/api/export/json") {
+      const session = await requireUser(req, res);
+      if (!session) return;
+      const dump = await exportDump();
+      const body = JSON.stringify(dump, null, 2);
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      send(res, 200, body, "application/json; charset=utf-8", {
+        "Content-Disposition": `attachment; filename="senmines-dump-${stamp}.json"`,
+        "Content-Length": Buffer.byteLength(body),
+        "Access-Control-Expose-Headers": "Content-Disposition",
+      });
+      return;
+    }
+    if (req.method === "GET" && url.pathname === "/api/export/sqlite") {
+      const session = await requireWriter(req, res);
+      if (!session) return;
+      if (isSupabase()) {
+        sendJson(res, 400, { error: "Dump SQLite indisponible (base Supabase). Utilisez l'export JSON." });
+        return;
+      }
+      if (!fs.existsSync(dbPath)) {
+        sendJson(res, 404, { error: "Fichier SQLite introuvable" });
+        return;
+      }
+      const buffer = fs.readFileSync(dbPath);
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      send(res, 200, buffer, "application/vnd.sqlite3", {
+        "Content-Disposition": `attachment; filename="production-${stamp}.sqlite"`,
         "Content-Length": buffer.length,
         "Access-Control-Expose-Headers": "Content-Disposition",
       });

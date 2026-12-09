@@ -179,7 +179,27 @@ async function readProduction() {
 }
 
 async function writeProduction(data, source = "save") {
-  return setStore("production", data, source);
+  const result = await setStore("production", data, source);
+  try {
+    fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
+  } catch (_) {}
+  return result;
+}
+
+async function exportDump() {
+  const production = await readProduction();
+  let rh = null;
+  try {
+    rh = await readRh();
+  } catch (_) {
+    rh = null;
+  }
+  return {
+    exportedAt: nowIso(),
+    engine: isSupabase() ? "supabase" : "sqlite",
+    production,
+    rh,
+  };
 }
 
 async function writeSeed(data, source = "seed-update") {
@@ -506,5 +526,6 @@ module.exports = {
   getAuditDetail,
   rollbackTo,
   dbInfo,
+  exportDump,
   isSupabase,
 };

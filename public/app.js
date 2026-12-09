@@ -29,6 +29,8 @@ const ICONS = {
   collapse: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18 9 12l6-6"/></svg>',
   expand: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg>',
   excel: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m8.5 12.5 3.5 4.5M12 12.5l-3.5 4.5"/><path d="M15.5 12.5v4.5h2"/></svg>',
+  save: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>',
+  download: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
   menu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>',
   user: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>',
@@ -2300,7 +2302,15 @@ function stockPage() {
 }
 
 function tools(extra) {
-  return `<div class="tools">${extra || ""}<button class="primary" data-act="export-xlsx" title="Télécharger le classeur Excel (.xlsm) avec toutes les formules">${ICONS.excel}<span>Exporter Excel</span></button></div>`;
+  const saveBtn = canWrite()
+    ? `<button class="primary" type="button" data-act="save-now" title="Enregistrer immédiatement en base">${ICONS.save}<span>Enregistrer</span></button>`
+    : "";
+  const dumpBtn = `<button type="button" data-act="export-json" title="Télécharger une sauvegarde JSON (production + RH)">${ICONS.download}<span>Exporter JSON</span></button>`;
+  const sqliteBtn = canWrite()
+    ? `<button type="button" data-act="export-sqlite" title="Télécharger le fichier SQLite (si disponible)">${ICONS.download}<span>Dump SQLite</span></button>`
+    : "";
+  const excelBtn = `<button class="primary" type="button" data-act="export-xlsx" title="Télécharger le classeur Excel (.xlsm) avec toutes les formules">${ICONS.excel}<span>Exporter Excel</span></button>`;
+  return `<div class="tools">${saveBtn}${extra || ""}${dumpBtn}${sqliteBtn}${excelBtn}</div>`;
 }
 
 function kpi(label, value, hint, tone, icon) {
@@ -2996,6 +3006,38 @@ function setExportBusy(busy) {
   });
 }
 
+function setSaveBusy(busy) {
+  document.querySelectorAll('[data-act="save-now"]').forEach((btn) => {
+    if (busy) {
+      if (!btn.dataset.label) btn.dataset.label = btn.innerHTML;
+      btn.classList.add("is-busy");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Enregistrement…';
+    } else {
+      btn.classList.remove("is-busy");
+      btn.disabled = false;
+      btn.innerHTML = btn.dataset.label || ICONS.save + "<span>Enregistrer</span>";
+      delete btn.dataset.label;
+    }
+  });
+}
+
+function downloadBlob(blob, filename) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+}
+
+function stampFileName(prefix, ext) {
+  const now = new Date();
+  const p2 = (n) => String(n).padStart(2, "0");
+  return `${prefix}-${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}.${ext}`;
+}
+
 let macroHelpShown = false;
 
 async function exportExcel() {
@@ -3043,12 +3085,14 @@ async function exportExcel() {
   }
 }
 
-async function saveNow() {
+async function saveNow({ silent = false, forceBusy = false } = {}) {
+  clearTimeout(saveTimer);
   savePending = false;
   if (!canWrite()) {
-    showToast("Lecture seule — enregistrement impossible", "danger");
-    return;
+    if (!silent) showToast("Lecture seule — enregistrement impossible", "danger");
+    return false;
   }
+  if (forceBusy) setSaveBusy(true);
   try {
     const res = await api("/api/data", {
       method: "POST",
@@ -3057,9 +3101,51 @@ async function saveNow() {
     });
     if (!res.ok) throw new Error("save failed");
     await res.json().catch(() => ({}));
-    showToast("Saisie enregistrée", "success");
+    if (!silent) showToast("Saisie enregistrée", "success");
+    return true;
   } catch (error) {
-    showToast("Échec de l'enregistrement", "danger");
+    if (!silent) showToast("Échec de l'enregistrement", "danger");
+    return false;
+  } finally {
+    if (forceBusy) setSaveBusy(false);
+  }
+}
+
+async function exportJsonDump() {
+  try {
+    if (savePending && canWrite()) {
+      clearTimeout(saveTimer);
+      await saveNow({ silent: true });
+    }
+    const res = await api("/api/export/json");
+    if (!res.ok) {
+      const info = await res.json().catch(() => ({}));
+      throw new Error(info.error || "Export JSON impossible");
+    }
+    const blob = await res.blob();
+    downloadBlob(blob, stampFileName("senmines-dump", "json"));
+    showToast("Sauvegarde JSON téléchargée", "success");
+  } catch (error) {
+    showToast("Échec de l'export JSON : " + error.message, "danger");
+  }
+}
+
+async function exportSqliteDump() {
+  try {
+    if (savePending && canWrite()) {
+      clearTimeout(saveTimer);
+      await saveNow({ silent: true });
+    }
+    const res = await api("/api/export/sqlite");
+    if (!res.ok) {
+      const info = await res.json().catch(() => ({}));
+      throw new Error(info.error || "Dump SQLite impossible");
+    }
+    const blob = await res.blob();
+    downloadBlob(blob, stampFileName("production", "sqlite"));
+    showToast("Fichier SQLite téléchargé", "success");
+  } catch (error) {
+    showToast(error.message || "Échec du dump SQLite", "danger");
   }
 }
 
@@ -3685,16 +3771,24 @@ app.addEventListener("click", async (event) => {
     propagate();
     return;
   }
+  if (act === "save-now") {
+    await saveNow({ forceBusy: true });
+    return;
+  }
   if (act === "export-xlsx") {
     await exportExcel();
     return;
   }
+  if (act === "export-json") {
+    await exportJsonDump();
+    return;
+  }
+  if (act === "export-sqlite") {
+    await exportSqliteDump();
+    return;
+  }
   if (act === "export") {
-    const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "production-" + state.year + ".json";
-    link.click();
+    await exportJsonDump();
     return;
   }
   render();
