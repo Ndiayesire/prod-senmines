@@ -3213,6 +3213,71 @@ app.addEventListener("input", (event) => {
   }
 });
 
+// Restore focus after a cell change re-renders the table (arrow / Enter navigation).
+let pendingCellFocus = null;
+
+function focusCellByBind(bind) {
+  if (!bind) return false;
+  const safe = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(bind) : String(bind).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  const el = app.querySelector(`input.cell[data-bind="${safe}"]`);
+  if (!el) return false;
+  el.focus();
+  try {
+    el.select();
+  } catch (_) {}
+  return true;
+}
+
+// Spreadsheet-like move: same table (or panel), closest cell in the requested direction.
+function cellNavTarget(input, dir) {
+  const root = input.closest("table") || input.closest(".panel") || app;
+  const cells = [...root.querySelectorAll("input.cell[data-bind]")].filter((el) => !el.disabled && !el.readOnly);
+  if (cells.length < 2) return null;
+  const rects = cells.map((el) => {
+    const r = el.getBoundingClientRect();
+    return { el, top: Math.round(r.top), left: Math.round(r.left) };
+  });
+  const cur = rects.find((x) => x.el === input);
+  if (!cur) return null;
+  if (dir === "left" || dir === "right") {
+    const row = rects.filter((x) => Math.abs(x.top - cur.top) <= 10).sort((a, b) => a.left - b.left);
+    const i = row.findIndex((x) => x.el === input);
+    return (dir === "left" ? row[i - 1] : row[i + 1])?.el || null;
+  }
+  const ahead = rects.filter((x) => (dir === "down" ? x.top > cur.top + 6 : x.top < cur.top - 6));
+  if (!ahead.length) return null;
+  const colTol = 28;
+  const sameCol = ahead.filter((x) => Math.abs(x.left - cur.left) <= colTol);
+  const pool = (sameCol.length ? sameCol : ahead).slice().sort((a, b) => {
+    const da = Math.abs(a.left - cur.left);
+    const db = Math.abs(b.left - cur.left);
+    if (da !== db) return da - db;
+    return dir === "down" ? a.top - b.top : b.top - a.top;
+  });
+  return pool[0]?.el || null;
+}
+
+function cellArrowDir(event, input) {
+  const key = event.key;
+  if (key === "ArrowDown") return "down";
+  if (key === "ArrowUp") return "up";
+  if (key === "Enter") return event.shiftKey ? "up" : "down";
+  if (key !== "ArrowLeft" && key !== "ArrowRight") return null;
+  const dir = key === "ArrowLeft" ? "left" : "right";
+  // Numeric cells always move; text cells keep caret until the edge (or full selection).
+  if (!input.classList.contains("text")) return dir;
+  const start = input.selectionStart ?? 0;
+  const end = input.selectionEnd ?? 0;
+  const len = input.value.length;
+  if (start !== end) {
+    if (start === 0 && end === len) return dir;
+    return null;
+  }
+  if (dir === "left" && start > 0) return null;
+  if (dir === "right" && end < len) return null;
+  return dir;
+}
+
 app.addEventListener("keydown", (event) => {
   const input = event.target;
   if (input && input.hasAttribute("data-rh-search")) {
@@ -3226,18 +3291,30 @@ app.addEventListener("keydown", (event) => {
     }
     return;
   }
-  if (!input || !input.hasAttribute("data-act-search")) return;
-  if (event.key === "Escape") {
-    state.search = "";
-    render({ focusSearch: true, caret: 0 });
-  }
-  if (event.key === "Enter") {
-    const hits = searchPageHits();
-    if (hits.length === 1) {
-      state.page = hits[0].page;
-      render({ focusSearch: true, caret: input.selectionStart });
+  if (input && input.hasAttribute("data-act-search")) {
+    if (event.key === "Escape") {
+      state.search = "";
+      render({ focusSearch: true, caret: 0 });
     }
+    if (event.key === "Enter") {
+      const hits = searchPageHits();
+      if (hits.length === 1) {
+        state.page = hits[0].page;
+        render({ focusSearch: true, caret: input.selectionStart });
+      }
+    }
+    return;
   }
+  if (!(input instanceof HTMLInputElement) || !input.classList.contains("cell") || !input.dataset.bind) return;
+  const dir = cellArrowDir(event, input);
+  if (!dir) return;
+  const next = cellNavTarget(input, dir);
+  if (!next) return;
+  event.preventDefault();
+  pendingCellFocus = next.dataset.bind;
+  input.blur();
+  focusCellByBind(pendingCellFocus);
+  pendingCellFocus = null;
 });
 
 app.addEventListener("click", async (event) => {
@@ -3668,12 +3745,15 @@ app.addEventListener("change", async (event) => {
   const beforeProd = productionSnapshot();
   writeBind(bind, raw);
   scheduleSave();
+  const restoreBind = pendingCellFocus;
   render();
+  if (restoreBind) focusCellByBind(restoreBind);
   const alertInfo = cfAlertFromBind(bind, raw) || shipAlertFromBind(bind);
   if (alertInfo) await showAlertModal(alertInfo);
   for (const objective of objectiveAlerts(beforeProd)) {
     await showAlertModal(objective);
   }
+  if (restoreBind) focusCellByBind(restoreBind);
 });
 
 app.addEventListener("submit", async (event) => {
